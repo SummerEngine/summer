@@ -4271,14 +4271,14 @@
       "id": "skill/summer-cli",
       "kind": "skill",
       "version": "1.0.3",
-      "content_hash": "c460841de0f8f11f59e486844eeb665e7dd2edb2e7f5083701da935e283e044b",
+      "content_hash": "4fb8005c4b6d7c135ed2874f9e1d4fbe347786112f7d0ea76f588d2076bc35d7",
       "summary": "Summer as shell commands, no MCP: sign in, run operations, follow jobs, save files, drive the engine.",
       "use_when": [
         "the session has no summer_* MCP tools, or Summer was set up with summer setup <agent> --cli",
         "running a Summer operation, a generation or an engine change from a shell, a script or CI",
         "a skill names an MCP tool or an operation and you need the summer command that runs it",
         "starting Summer Engine or reconnecting to an existing project",
-        "summer deploy an existing TypeScript Node authority and Three.js browser game to private team managed staging"
+        "running summer deploy for a managed Node authority on private staging"
       ],
       "facets": {
         "lifecycle": [

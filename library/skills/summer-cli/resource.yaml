@@ -7,7 +7,7 @@ use_when:
   - running a Summer operation, a generation or an engine change from a shell, a script or CI
   - a skill names an MCP tool or an operation and you need the summer command that runs it
   - starting Summer Engine or reconnecting to an existing project
-  - summer deploy an existing TypeScript Node authority and Three.js browser game to private team managed staging
+  - running summer deploy for a managed Node authority on private staging
 do_not_use_when:
   - the task needs only available MCP tools, with no engine startup or shell work (the using-summer skill)
 facets:

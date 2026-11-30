@@ -126,7 +126,7 @@ Everything except section 7 works without the app: the sign-in, the library, gen
 summer deploy --game-id GAME --server-entry authority/managed.ts
 ```
 
-The publisher defaults the server entry to authority/managed.ts when omitted. Optional flags are --web-build-script, --world-id and --max-players. Every invocation asserts staging; a conflicting manifest is rejected upstream. The pinned kit requires a free private/team staging Game with an active playable listing. If its first listing is still a draft, complete and activate it in Studio before deployment. The public package does not include the publisher, provision a Game or make a public release.
+The publisher defaults the server entry to authority/managed.ts when omitted. Optional flags are --web-build-script, --world-id and --max-players. Every invocation asserts staging; a conflicting manifest is rejected upstream. For an existing free private/team staging Game, the publisher reuses the active listing or submits its complete original draft through the usual store checks. If the publisher identifies missing store information, complete the draft in Studio and rerun the same command. The public package does not include the publisher, provision a Game or make a public release.
 
 Read the command's help and the packaged README's "Managed staging deploy" section for the pinned guide, Linux/Python toolchain or prebuilt packager requirements, trusted executable configuration and separate management sign-in. The publisher owns validation, defaults and release logic. Preserve its diagnostics and retry instructions; the canonical restricted URL appears only after verified success.
 

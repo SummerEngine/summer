@@ -148,7 +148,7 @@
       "id": "reference/mcp-tools-reference",
       "kind": "reference",
       "version": "1.4.4",
-      "content_hash": "a7181880df21b139377cab260ba7cf801f17f9953d9b2ccf84a6ee7db33dfbcc",
+      "content_hash": "ee82f8a419ba6c7b66345e78b900325f89ba0f17788f2b7cd956afae8b2230f4",
       "summary": "Canonical reference for which Summer MCP tool to call — skills should reference tool names exactly as written here.",
       "use_when": [
         "choosing between Summer MCP tools and host tools for an operation",

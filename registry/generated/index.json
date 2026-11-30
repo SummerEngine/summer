@@ -4271,7 +4271,7 @@
       "id": "skill/summer-cli",
       "kind": "skill",
       "version": "1.0.3",
-      "content_hash": "4fb8005c4b6d7c135ed2874f9e1d4fbe347786112f7d0ea76f588d2076bc35d7",
+      "content_hash": "62ff8008ca5b78d1cd07bb2977fad338182bec34d59f2497f94c50085ecde842",
       "summary": "Summer as shell commands, no MCP: sign in, run operations, follow jobs, save files, drive the engine.",
       "use_when": [
         "the session has no summer_* MCP tools, or Summer was set up with summer setup <agent> --cli",

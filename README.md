@@ -509,9 +509,11 @@ Agents: `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `antigra
 
 Run `summer deploy` from your existing TypeScript Node authority and Three.js/browser project. This release targets an existing **free private/team staging Game** with a playable listing and environment. It does not provision a Game or make a public release. Players need eligible team and staging network access.
 
-**The public npm package does not include the publisher.** Obtain the supported private Summer Platform kit from your team. The [pinned deployment guide](https://github.com/SummerEngine/summer-platform/blob/0b4b0b70948e16b528ab5c5fbeba4329f0b67e31/docs/managed-node-deploy.md) documents the contract at `0b4b0b70948e16b528ab5c5fbeba4329f0b67e31` and requires private repository access.
+**First deployment to a newly registered Game.** Registration leaves the store listing in draft. With the kit linked below, complete and activate the playable listing in Studio first. A newer kit can handle that first publication only when the staging catalog supports the private-only publication request. Later deployments reuse the active listing.
 
-Use Linux x86-64, Python 3.11+, Node 22.13+ and the project's locked dependencies, managed authority adapter and Player Host browser integration. Source packaging also needs the pinned Rust toolchain, Docker and [documented build utilities](https://github.com/SummerEngine/summer-platform/blob/0b4b0b70948e16b528ab5c5fbeba4329f0b67e31/examples/guest-voxel/managed/README.md#prepare-the-toolkit); its first run downloads and compiles dependencies. Alternatively, your team can supply the reviewed prebuilt packager directory via `SUMMER_MANAGED_NODE_TOOLKIT`.
+**The public npm package does not include the publisher.** Obtain the supported private Summer Platform kit from your team. The [pinned deployment guide](https://github.com/SummerEngine/summer-platform/blob/a13730cedd0f8541c142285da1543b4c0f28ef94/docs/managed-node-deploy.md) documents the contract at `a13730cedd0f8541c142285da1543b4c0f28ef94` and requires private repository access.
+
+Use Linux x86-64, Python 3.11+, Node 22.13+ and the project's locked dependencies, managed authority adapter and Player Host browser integration. Source packaging also needs the pinned Rust toolchain, Docker and [documented build utilities](https://github.com/SummerEngine/summer-platform/blob/a13730cedd0f8541c142285da1543b4c0f28ef94/examples/guest-voxel/managed/README.md#prepare-the-toolkit); its first run downloads and compiles dependencies. Alternatively, your team can supply the reviewed prebuilt packager directory via `SUMMER_MANAGED_NODE_TOOLKIT`.
 
 Select exactly one trusted executable with an absolute path, then run from the game project:
 

@@ -19,13 +19,13 @@ team kit's tools/publish.py. This public package does not include the private
 publisher or discover it through PATH, project settings or npm deploy scripts.
 
 Always invokes: <configured publisher> --managed --installation staging
-The pinned kit requires a free private/team staging Game with an active playable
-store listing. For a newly registered Game, complete and activate its draft in
-Studio first. The publisher rejects a manifest for another installation.
+Requires an existing free private/team staging Game. A complete original store
+draft goes through the usual store checks on first deploy. If a field is missing,
+complete the draft in Studio and retry this version. An active listing is reused.
 
 Requires Linux x86-64, Python 3.11+, Node 22.13+ and the documented source toolchain
 or reviewed prebuilt packager (SUMMER_MANAGED_NODE_TOOLKIT). Private kit guide:
-https://github.com/SummerEngine/summer-platform/blob/a13730cedd0f8541c142285da1543b4c0f28ef94/docs/managed-node-deploy.md
+https://github.com/SummerEngine/summer-platform/blob/9226020df92feff5fd26190195f87f55e4bfa2db/docs/managed-node-deploy.md
 
 Use the publisher's separate staging management sign-in: SUMMER_MANAGEMENT_TOKEN
 from your secret manager, or its email/password terminal flow. Toolkit/store OAuth

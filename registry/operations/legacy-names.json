@@ -1033,7 +1033,7 @@
     },
     "summer_store_set_details": {
       "kind": "same",
-      "note": "local: the store page sections store.update_listing does not edit (genres, features, credits, languages, requirements, content survey, AI disclosure)",
+      "note": "local: the store page sections store.update_listing does not edit (genres, credits, languages, requirements, content survey, AI disclosure). Both tools set features.",
       "op": "store.set_details"
     },
     "summer_store_set_sales": {

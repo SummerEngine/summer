@@ -4,6 +4,8 @@ All notable changes to summer-engine will be documented here. Following [Keep a 
 
 ## [Unreleased]
 
+- The store guide now makes clear that you can set features on a draft with either `store.update_listing` or `store.set_details`.
+
 - The CLI and MCP tools now include the accepted job or batch ID when polling or downloading fails, so you can resume existing work.
 
 - Asset inspection distinguishes unbaked GridMap items that only cast shadows, including items that share a mesh with a visible cell.

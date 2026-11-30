@@ -1,6 +1,6 @@
 id: skill/publish-your-game
 kind: skill
-version: 1.0.0
+version: 1.0.1
 summary: "Publish a game on Summer Games over MCP: store page, art, build upload, go live."
 use_when:
   - "the user says 'publish my game', 'put it on summer.games', 'launch it on the store' or 'make it live'"

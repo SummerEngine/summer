@@ -6,9 +6,9 @@ import { BuildToolError } from "./summer-bundle.js";
 /**
  * summer_store_set_details: the store page sections the hosted
  * store.update_listing does not edit, on the store page draft:
- * genres, features, credits, language support, system requirements, the
- * content questionnaire (contentSurvey) and the AI disclosure. Same route as
- * Studio's store page editor:
+ * genres, credits, language support, system requirements, the
+ * content questionnaire (contentSurvey) and the AI disclosure. Both tools set
+ * features. Same route as Studio's store page editor:
  *
  *   GET   games/{g}/revisions          the newest revision
  *   POST  games/{g}/revisions          a new draft from it, when it is not a draft

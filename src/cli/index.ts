@@ -8,6 +8,7 @@ import { openCommand } from "./commands/open.js";
 import { installCommand } from "./commands/install.js";
 import { createCommand } from "./commands/create.js";
 import { devCommand } from "./commands/dev.js";
+import { deployCommand } from "./commands/deploy.js";
 import { listCommand } from "./commands/list.js";
 import { memoryCommand } from "./commands/memory.js";
 import { skillsCommand } from "./commands/skills.js";
@@ -45,6 +46,7 @@ export function runCli(mcpCommand: Command): void {
     });
 
   program.addCommand(devCommand);
+  program.addCommand(deployCommand);
   program.addCommand(installCommand);
   program.addCommand(loginCommand);
   program.addCommand(logoutCommand);

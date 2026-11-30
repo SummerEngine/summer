@@ -475,8 +475,9 @@ Publishing to summer.games, multiplayer hosting, matchmaking and Grow are live.
 | Command | What it does |
 |---|---|
 | `summer dev [template] [dir]` | One step from nothing to an editor your agent can drive: installs Summer Engine if it is missing, creates the project (`3d-basic` unless you name a template; `.` or no folder uses the current one when it is empty), opens it and waits until it answers. A folder with `project.godot` is just opened. |
+| `summer deploy [--game-id <id>] [--server-entry <path>] [--web-build-script <name>] [--world-id <id>] [--max-players <count>]` | Publish an existing Node authority and browser client to private/team managed **staging** using a creator-configured trusted publisher. Requires the private supported platform kit and separate management sign-in; see [Managed staging deploy](#managed-staging-deploy). |
 | `summer install [--yes]` | Download Summer Engine. Prints URL and size first; never replaces an installed engine without confirmation. |
-| `summer login` | One browser sign-in for every Summer tool: your Summer account, then the store, publishing and Grow operations in the same browser. `--no-store` skips the store step. |
+| `summer login` | Browser sign-in for Toolkit, store, publishing and Grow operations. Managed `summer deploy` uses separate management sign-in. `--no-store` skips the store step. |
 | `summer login --store` | Only the store sign-in (`store.upload_file` and the cloud operations: plans, the store, publishing and Grow). |
 | `summer whoami` | The signed-in account, its plan and credits. |
 | `summer <area> <action> [--<field> <value> …] [--input '<json>'] [--dry-run] [--idempotency-key <k>] [--wait] [--json]` | Run any operation from the shell, for example `summer assets generate-image --prompt "…"` or `summer store status --game-id <id>`. |
@@ -503,6 +504,36 @@ Publishing to summer.games, multiplayer hosting, matchmaking and Grow are live.
 | `summer setup <agent> [--yes] [--force] [--recommended] [--stable-only] [--no-games] [--profile <p>] [--assets-only] [--cli]` | One shot: MCP config + all skills, preview included (`--recommended` for the subset, `--stable-only` to skip preview) + doctor. Idempotent. `--cli` (or `--no-mcp`, 4.2.0 or newer) installs the skills and no MCP server: the agent runs `summer` commands in its shell. Inside a Summer project it also adds the Summer instructions to the project's AGENTS.md and CLAUDE.md; `--no-project-files` skips that. `--profile` writes a tool profile into the agent's MCP entry (`SUMMER_PROFILE`); `vscode-copilot` gets `engine` unless you pass `--profile full`, every other agent gets every tool. `--assets-only` is the assets path: the `assets` profile, only the asset skills, no Summer Games. For most agents (not Claude Desktop, Visual Studio, Qoder, Rovo Dev, LM Studio or the legacy targets) it also adds `summer-games` (`https://mcp.summer.games/mcp`: friends, parties and messages as you) unless the same URL is already listed; you sign in once through summer.games. `--no-games` skips it. |
 
 Agents: `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `antigravity`, `cline`, `cline-cli`, `kilo-code`, `github-copilot`, `vscode-copilot`, `visual-studio`, `copilot-jetbrains`, `opencode`, `zed`, `kiro`, `goose`, `hermes`, `trae`, `qwen-code`, `kimi-code`, `crush`, `amp`, `factory`, `junie`, `warp`, `rovo-dev`, `qoder`, `grok-build`, `mistral-vibe`, `lm-studio`. Legacy (still accepted, warn on use): `gemini`, `roo-code`. Aliases: `devin`/`devin-desktop` → `windsurf`, `agy` → `antigravity`, `droid` → `factory`, `copilot` → `github-copilot`, `vscode` → `vscode-copilot`, `kilo` → `kilo-code`, `qwen` → `qwen-code`, `kimi` → `kimi-code`. Scopes: `--scope user` (default), `--scope project`.
+
+### Managed staging deploy
+
+Run `summer deploy` from your existing TypeScript Node authority and Three.js/browser project. This release targets an existing **free private/team staging Game** with a playable listing and environment. It does not provision a Game or make a public release. Players need eligible team and staging network access.
+
+**The public npm package does not include the publisher.** Obtain the supported private Summer Platform kit from your team. The [pinned deployment guide](https://github.com/SummerEngine/summer-platform/blob/0b4b0b70948e16b528ab5c5fbeba4329f0b67e31/docs/managed-node-deploy.md) documents the contract at `0b4b0b70948e16b528ab5c5fbeba4329f0b67e31` and requires private repository access.
+
+Use Linux x86-64, Python 3.11+, Node 22.13+ and the project's locked dependencies, managed authority adapter and Player Host browser integration. Source packaging also needs the pinned Rust toolchain, Docker and [documented build utilities](https://github.com/SummerEngine/summer-platform/blob/0b4b0b70948e16b528ab5c5fbeba4329f0b67e31/examples/guest-voxel/managed/README.md#prepare-the-toolkit); its first run downloads and compiles dependencies. Alternatively, your team can supply the reviewed prebuilt packager directory via `SUMMER_MANAGED_NODE_TOOLKIT`.
+
+Select exactly one trusted executable with an absolute path, then run from the game project:
+
+```sh
+export SUMMER_MANAGED_PUBLISHER="/absolute/path/to/trusted-platform-kit/tools/publish.py"
+cd /path/to/your-game
+summer deploy
+```
+
+This must name one executable file, with its interpreter available. Configuring it trusts that code with project files and inherited credentials. Summer does not discover publishers through PATH, the current directory, project settings or npm `deploy` scripts, and has no fallback publisher.
+
+The publisher reads `summer.deploy.json` by default. Summer always passes `--managed --installation staging`; a conflicting manifest is rejected upstream. There is no production override. Without a manifest:
+
+```sh
+summer deploy --game-id GAME --server-entry authority/managed.ts
+```
+
+Replace `GAME` with your staging Game ID. Omit `--server-entry` for the publisher's `authority/managed.ts` default. Optional `--web-build-script <name>`, `--world-id <id>` and `--max-players <count>` are separate arguments. The publisher owns validation, defaults, World policy and builds. Its default browser build supports Vite; a custom web script writes public assets to `SUMMER_WEB_OUT`. Keep server code and credentials out of that output.
+
+**Use separate management sign-in:** a current staging `SUMMER_MANAGEMENT_TOKEN` from your secret manager, or the publisher's `SUMMER_SUPABASE_EMAIL` / `SUMMER_SUPABASE_PASSWORD` flow with terminal prompts. The account needs Game publish, release and read permissions, including `billing.read` to verify it is free. `summer login` and Toolkit/store tokens are not management credentials. Never place sign-ins in arguments or project files.
+
+Stdio and exit status/signals are preserved. The publisher prints only the canonical restricted URL to stdout after verified success; diagnostics stay on stderr. Follow its recovery instructions when retrying: verification can fail after activation. The CLI invents no URL, retries nothing, and does not claim another player's session was tested.
 
 ## Contributing
 

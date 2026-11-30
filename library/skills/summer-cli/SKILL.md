@@ -118,6 +118,18 @@ summer preview                                             # the game, live, in 
 
 Everything except section 7 works without the app: the sign-in, the library, generation, assets and files, the store and analytics. Skip the `summer engine …` commands; there they answer `engine_not_running`. For assets for another engine or a web app, follow the `summer-assets` skill and stop at the file.
 
+### Managed staging deploy for an existing Node and browser game
+
+`summer deploy` runs the creator's explicitly configured, trusted team publisher from the current project directory. It reads an existing summer.deploy.json, or accepts these project options:
+
+```bash
+summer deploy --game-id GAME --server-entry authority/managed.ts
+```
+
+The publisher defaults the server entry to authority/managed.ts when omitted. Optional flags are --web-build-script, --world-id and --max-players. Every invocation asserts staging; a conflicting manifest is rejected upstream. This requires an existing free private/team staging Game and a supported private Platform kit. The public package does not include the publisher, provision a Game or make a public release.
+
+Read the command's help and the packaged README's "Managed staging deploy" section for the pinned guide, Linux/Python toolchain or prebuilt packager requirements, trusted executable configuration and separate management sign-in. The publisher owns validation, defaults and release logic. Preserve its diagnostics and retry instructions; the canonical restricted URL appears only after verified success.
+
 ## 8. Errors
 
 An error prints `Error (<code>): <message>` and one `Next:` step, and exits 1. Do the next step. Retry only when the table says so.

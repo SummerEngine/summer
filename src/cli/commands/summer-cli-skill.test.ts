@@ -9,6 +9,7 @@ import { isLocalOp, legacyNames, opFromCli } from "../../core/ops/contract.js";
 import { ENGINE_SPLIT_OPS } from "../../core/ops/engine.js";
 import { TAKES_OUT } from "../../core/ops/save-files.js";
 import { devCommand } from "./dev.js";
+import { deployCommand } from "./deploy.js";
 import { doctorCommand } from "./doctor.js";
 import { loginCommand } from "./login.js";
 import { opsCliCommands, runOpFromCli, type OpsCliDeps } from "./ops.js";
@@ -53,7 +54,7 @@ function words(command: string): string[] {
 }
 
 const commands = new Map<string, Command>(
-  [devCommand, doctorCommand, loginCommand, statusCommand, runCommand, setupCommand, toolCommand, previewCommand, ...opsCliCommands()].map((command) => [command.name(), command])
+  [devCommand, deployCommand, doctorCommand, loginCommand, statusCommand, runCommand, setupCommand, toolCommand, previewCommand, ...opsCliCommands()].map((command) => [command.name(), command])
 );
 const areas = new Set<string>(CLI_AREAS);
 const local = new Set([...localEntries().map((entry) => entry.name), ...Object.keys(ENGINE_SPLIT_OPS)]);

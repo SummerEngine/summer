@@ -4270,14 +4270,15 @@
     {
       "id": "skill/summer-cli",
       "kind": "skill",
-      "version": "1.0.2",
-      "content_hash": "d3c8383943eba8c280298cb924205d014d6094343a61bc9bf575eb65ba4d0d5c",
+      "version": "1.0.3",
+      "content_hash": "62ff8008ca5b78d1cd07bb2977fad338182bec34d59f2497f94c50085ecde842",
       "summary": "Summer as shell commands, no MCP: sign in, run operations, follow jobs, save files, drive the engine.",
       "use_when": [
         "the session has no summer_* MCP tools, or Summer was set up with summer setup <agent> --cli",
         "running a Summer operation, a generation or an engine change from a shell, a script or CI",
         "a skill names an MCP tool or an operation and you need the summer command that runs it",
-        "starting Summer Engine or reconnecting to an existing project"
+        "starting Summer Engine or reconnecting to an existing project",
+        "running summer deploy for a managed Node authority on private staging"
       ],
       "facets": {
         "lifecycle": [

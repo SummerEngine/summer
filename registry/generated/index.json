@@ -147,8 +147,8 @@
     {
       "id": "reference/mcp-tools-reference",
       "kind": "reference",
-      "version": "1.4.3",
-      "content_hash": "b8272391f2f10ee551e402303d25034580c0fb0bc4b94cb5cb22f064f2ddd017",
+      "version": "1.4.4",
+      "content_hash": "ee82f8a419ba6c7b66345e78b900325f89ba0f17788f2b7cd956afae8b2230f4",
       "summary": "Canonical reference for which Summer MCP tool to call — skills should reference tool names exactly as written here.",
       "use_when": [
         "choosing between Summer MCP tools and host tools for an operation",
@@ -3064,8 +3064,8 @@
     {
       "id": "skill/publish-your-game",
       "kind": "skill",
-      "version": "1.0.0",
-      "content_hash": "8499e2e86fae212ed2a3efd2b783c7b2889742a375a6deaed582567431edcd34",
+      "version": "1.0.1",
+      "content_hash": "96cc6631b0e46ae58d0211abed62d194956353d84a1213123f35cc4265d710d6",
       "summary": "Publish a game on Summer Games over MCP: store page, art, build upload, go live.",
       "use_when": [
         "the user says 'publish my game', 'put it on summer.games', 'launch it on the store' or 'make it live'",
@@ -10995,9 +10995,9 @@
     {
       "id": "tool/store-set-details",
       "kind": "tool",
-      "version": "1.0.0",
-      "content_hash": "b7c0c8d03eb860940f157d099f8af42bae21fe19d6347a0f5b0b53645afe3005",
-      "summary": "Fill store page sections update_listing lacks: genres, features, credits, languages, requirements, content survey, AI disclosure. Never publishes.",
+      "version": "1.0.1",
+      "content_hash": "3b28f1cf04f2bb33fd8550a174ad91bf04dd69f9630db70e85681b55a3d34fb3",
+      "summary": "Fill store page sections update_listing lacks: genres, credits, languages, requirements, content survey, AI disclosure; also sets features. Never publishes.",
       "use_when": [
         "\"fill in the age rating questionnaire\"",
         "\"add the AI disclosure to my store page\"",

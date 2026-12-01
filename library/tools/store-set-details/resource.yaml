@@ -1,7 +1,7 @@
 id: tool/store-set-details
 kind: tool
-version: 1.0.0
-summary: "Fill store page sections update_listing lacks: genres, features, credits, languages, requirements, content survey, AI disclosure. Never publishes."
+version: 1.0.1
+summary: "Fill store page sections update_listing lacks: genres, credits, languages, requirements, content survey, AI disclosure; also sets features. Never publishes."
 use_when:
   - '"fill in the age rating questionnaire"'
   - '"add the AI disclosure to my store page"'

@@ -5,6 +5,7 @@ import {
   parseScope,
   supportedAgents,
 } from "../installer/agent-config.js";
+import { findStudioCli, runStudioMcp } from "../core/studio-cli.js";
 import { startMcpServer } from "./server.js";
 import { TOOLSETS } from "./tool-surface.js";
 
@@ -31,6 +32,14 @@ export const mcpCommand = new Command("mcp")
     "Tool surface: v4 (the default: engine tools, summer_search and summer_call for the operation catalog) or v3 (the 3.x tools). Env: SUMMER_SURFACE"
   )
   .action(async (opts: { project?: string; instance?: string; profile?: string; toolsets?: string; surface?: string }) => {
+    // With Summer Studio on the machine, the agent talks to Studio's own MCP
+    // server. An entry written before Studio was installed (`npx -y
+    // summer-engine@latest mcp`) lands here and is handed over.
+    const studio = findStudioCli();
+    if (studio) {
+      process.exitCode = await runStudioMcp(studio);
+      return;
+    }
     await startMcpServer({
       projectPath: opts.project,
       instanceId: opts.instance,

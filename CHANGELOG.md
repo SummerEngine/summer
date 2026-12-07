@@ -4,6 +4,8 @@ All notable changes to summer-engine will be documented here. Following [Keep a 
 
 ## [Unreleased]
 
+- On a computer with Summer Studio, `summer setup <agent>` now links your agent to Summer Studio's own MCP server. An agent you set up earlier is handed to it the next time it starts, with no second setup.
+
 - The store guide now makes clear that you can set features on a draft with either `store.update_listing` or `store.set_details`.
 
 - The CLI and MCP tools now include the accepted job or batch ID when polling or downloading fails, so you can resume existing work.

@@ -43,6 +43,9 @@ export interface AgentConfigOptions {
    *  the entry runs `<node> <packageDir>/dist/bin/summer.js mcp` instead of npx.
    *  Check it with resolveBundledRuntime first. Ignores localDev and channel. */
   runtime?: BundledRuntime;
+  /** Summer Studio's own `summer` command (core/studio-cli.ts): the entry runs
+   *  `<studioCli> mcp`, Studio's MCP server. Ignores localDev, channel, profile and runtime. */
+  studioCli?: string;
   cwd?: string;
   env?: NodeJS.ProcessEnv;
 }
@@ -67,6 +70,8 @@ export interface AgentConfigResult {
   profile: Profile;
   /** Set when the entry runs a bundled Node runtime (--runtime, --package-dir). */
   runtime: BundledRuntime | null;
+  /** Set when the entry runs Summer Studio's own MCP server (`<studioCli> mcp`). */
+  studioCli: string | null;
   warnings: string[];
   nextSteps: string[];
 }
@@ -127,11 +132,14 @@ export async function configureAgentMcp(
   const channel = normalizeChannel(options.channel);
   const spec = agentSpec(options.agent);
   const profile = options.profile ?? spec.mcpProfile ?? "full";
-  const runtime = options.runtime ?? null;
-  const server = withProfile(
-    runtime ? bundledRuntimeServerConfig(runtime) : createSummerMcpServerConfig(Boolean(options.localDev), process.platform, channel),
-    profile
-  );
+  const studioCli = options.studioCli ?? null;
+  const runtime = studioCli ? null : options.runtime ?? null;
+  const server = studioCli
+    ? studioServerConfig(studioCli)
+    : withProfile(
+        runtime ? bundledRuntimeServerConfig(runtime) : createSummerMcpServerConfig(Boolean(options.localDev), process.platform, channel),
+        profile
+      );
   const target = resolveConfigTarget(spec, options.scope, cwd, env);
   // An entry an earlier setup wrote where the agent no longer reads (Devin Desktop moved from ~/.codeium/windsurf).
   const moved = spec.mcp.movedFrom ? spec.mcp.movedFrom(defaultPathContext(env, cwd)) : null;
@@ -159,10 +167,11 @@ export async function configureAgentMcp(
     wrote: shouldWrite && update.changed,
     dryRun,
     print,
-    localDev: !runtime && Boolean(options.localDev),
+    localDev: !runtime && !studioCli && Boolean(options.localDev),
     channel,
     profile,
     runtime,
+    studioCli,
     warnings: target.warnings,
     nextSteps: [`Updated ${target.path}.`, spec.restart],
   };
@@ -483,6 +492,12 @@ export function resolveBundledRuntime(node: string | undefined, packageDir: stri
     throw new SetupError("package_dir_invalid", `--package-dir ${dir} has no built CLI at dist/bin/summer.js.`);
   }
   return { node: nodePath, packageDir: dir };
+}
+
+/** The entry for Summer Studio's own MCP server: `<studio's summer> mcp`.
+ *  It is a real executable on every platform, so no cmd.exe wrapper is needed. */
+export function studioServerConfig(studioCli: string): StdioMcpServerConfig {
+  return { command: studioCli, args: ["mcp"] };
 }
 
 /** The entry for a bundled runtime: `<node> <packageDir>/dist/bin/summer.js mcp`.

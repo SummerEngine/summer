@@ -18,6 +18,7 @@ import { SkillSetupResult, previewNote, setupSkills } from "../../installer/setu
 import { detectAgents } from "../../installer/agent-detect.js";
 import { SetupError, toStepError, type SetupStepError } from "../../installer/setup-error.js";
 import { DoctorResult, printDoctorResult, runDoctor } from "../../core/capabilities/doctor.js";
+import { findStudioCli, runStudioDoctor } from "../../core/studio-cli.js";
 import { brandLine, c, sym, tildeify } from "../../core/format.js";
 
 import { TOOLKIT_VERSION as cliVersion } from "../../core/version.js";
@@ -192,6 +193,10 @@ interface SetupStep {
  * Runs one step. With --json a throw becomes the step's coded error and the
  * other steps still run; without it the throw ends setup as it always did.
  */
+/** Why setup installs no library skills beside Summer Studio's MCP server. */
+const STUDIO_SKILLS_NOTE =
+  "No skills installed: Summer Studio's MCP server explains its own tools. Ask the agent to call editor_help.";
+
 async function runStep<T>(json: boolean, fallbackCode: string, run: () => Promise<T> | T): Promise<{ value: T | null; error?: SetupStepError }> {
   if (!json) return { value: await run() };
   try {
@@ -230,9 +235,11 @@ async function setupAgent(agentArg: string | undefined, opts: SetupCommandOption
     throw new SetupError("invalid_option", `--runtime runs a bundled summer-engine; leave out ${opts.localDev ? "--local-dev" : "--channel"}.`);
   }
   const json = Boolean(opts.json);
+  // Summer Studio on this machine: the agent gets Studio's own MCP server.
+  const studio = runtime || opts.localDev || process.env.SUMMER_DEV === "1" ? null : findStudioCli();
 
-  // A bundled runtime runs the package beside it, so npm's tags do not matter (and no network call is made).
-  const defaultChannel: { channel: string; note?: string } = runtime ? { channel: "latest" } : await resolveDefaultChannel(cliVersion);
+  // A bundled runtime or Studio's own command runs what is on this machine, so npm's tags do not matter (and no network call is made).
+  const defaultChannel: { channel: string; note?: string } = runtime || studio ? { channel: "latest" } : await resolveDefaultChannel(cliVersion);
   const mcp = await runStep(json, "mcp_entry_failed", () =>
     configureAgentMcp({
       agent,
@@ -243,6 +250,7 @@ async function setupAgent(agentArg: string | undefined, opts: SetupCommandOption
       channel: opts.channel ?? process.env.SUMMER_CHANNEL ?? defaultChannel.channel,
       profile,
       runtime: runtime ?? undefined,
+      studioCli: studio?.path,
     })
   );
   const config = mcp.value;
@@ -251,28 +259,32 @@ async function setupAgent(agentArg: string | undefined, opts: SetupCommandOption
     ? { value: null }
     : await runStep(json, "summer_games_failed", () => configureSummerGamesMcp({ agent, scope, dryRun: opts.dryRun }));
   const games = gamesStep.value;
-  if (!runtime && !opts.channel && !process.env.SUMMER_CHANNEL && defaultChannel.note && !opts.print) {
+  if (!runtime && !studio && !opts.channel && !process.env.SUMMER_CHANNEL && defaultChannel.note && !opts.print) {
     // On stderr with --json, so stdout stays one JSON document.
     (json ? console.error : console.log)(`  ${c.dim(defaultChannel.note)}`);
   }
 
-  const skillsStep = await runStep(json, "skills_install_failed", () =>
-    setupSkills(agent, {
-      dryRun: Boolean(opts.dryRun || opts.print),
-      yes: Boolean(opts.yes),
-      force: Boolean(opts.force),
-      scope,
-      recommended: Boolean(opts.recommended),
-      stableOnly: Boolean(opts.stableOnly),
-      assetsOnly: Boolean(opts.assetsOnly),
-    })
-  );
+  // The library's skills call this package's own tools, which Summer Studio's
+  // MCP server does not have; with Studio they would send the agent after nothing.
+  const skillsStep: { value: SkillSetupResult | null; error?: SetupStepError } = studio
+    ? { value: { status: "skipped", message: STUDIO_SKILLS_NOTE } }
+    : await runStep(json, "skills_install_failed", () =>
+        setupSkills(agent, {
+          dryRun: Boolean(opts.dryRun || opts.print),
+          yes: Boolean(opts.yes),
+          force: Boolean(opts.force),
+          scope,
+          recommended: Boolean(opts.recommended),
+          stableOnly: Boolean(opts.stableOnly),
+          assetsOnly: Boolean(opts.assetsOnly),
+        })
+      );
   const skills: SkillSetupResult = skillsStep.value ?? { status: "failed", message: skillsStep.error?.message ?? "Skill install failed." };
   const projectStep = await runStep(json, "project_files_failed", () => setupProjectInstructions(opts));
   const projectFiles = projectStep.value;
 
-  const doctor = await runDoctor({ quiet: true });
-  const shadow = opts.print ? null : staleSummerOnPath();
+  const doctor = studio ? runStudioDoctor(studio) : await runDoctor({ quiet: true });
+  const shadow = opts.print || studio ? null : staleSummerOnPath();
 
   if (json) {
     const steps: SetupStep[] = [
@@ -575,7 +587,11 @@ function printSetupResult(
   } else {
     console.log(`  ${sym.ok()}  Already linked to ${c.bold(label)}  ${c.dim(tildeify(config.path))}`);
   }
-  if (config.runtime) {
+  if (config.studioCli) {
+    console.log(
+      `  ${c.dim("(Summer Studio)")}  MCP server command: ${c.dim(`${config.server.command} ${config.server.args.join(" ")}`)}`
+    );
+  } else if (config.runtime) {
     console.log(
       `  ${c.dim("(bundled runtime)")}  MCP server command: ${c.dim(`${config.server.command} ${config.server.args.join(" ")}`)}`
     );

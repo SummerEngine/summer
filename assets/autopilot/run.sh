@@ -52,13 +52,17 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 # ── Import pre-pass ───────────────────────────────────────────────────────────────
-# `--import` is Godot's own "start the editor, import everything, quit" mode; Summer
-# is an editor build, so it is available. --headless keeps it off your screen. It
-# reads and writes only this project (.godot/, and any missing *.import files),
-# needs no network, and is bounded by IMPORT_MAX_SECONDS. While it runs, the engine
-# registers itself in ~/.summer/instances/ like any instance (publishesGlobal:false,
-# so it never hijacks a running editor) and removes that entry on exit. Only a
-# watchdog kill can leave the entry behind; the next engine start reaps it.
+# `--import` runs on the sibling `summer-export` tool build in SummerEngine 1.0+
+# (and on the single binary in legacy 0.8.x builds). --headless keeps it off your
+# screen. It reads and writes only this project (.godot/, and any missing *.import
+# files), needs no network, and is bounded by IMPORT_MAX_SECONDS.
+IMPORT_ENGINE="$ENGINE"
+ENGINE_DIR="$(dirname "$ENGINE")"
+if [[ -x "$ENGINE_DIR/summer-export" ]]; then
+  IMPORT_ENGINE="$ENGINE_DIR/summer-export"
+elif [[ -x "$ENGINE_DIR/summer-export.exe" ]]; then
+  IMPORT_ENGINE="$ENGINE_DIR/summer-export.exe"
+fi
 CLASS_CACHE="$PROJECT_DIR/.godot/global_script_class_cache.cfg"
 if [[ "$REIMPORT" == 1 || ! -f "$CLASS_CACHE" ]]; then
   if [[ "$REIMPORT" == 1 ]]; then
@@ -67,7 +71,7 @@ if [[ "$REIMPORT" == 1 || ! -f "$CLASS_CACHE" ]]; then
     echo "Importing assets (first run on this checkout: building .godot/ caches) ..."
   fi
   import_started=$SECONDS
-  "$ENGINE" --headless --import --disable-crash-handler --path "$PROJECT_DIR" \
+  "$IMPORT_ENGINE" --headless --import --disable-crash-handler --path "$PROJECT_DIR" \
     >"$OUT/import.log" 2>&1 &
   import_pid=$!
   import_timed_out=0

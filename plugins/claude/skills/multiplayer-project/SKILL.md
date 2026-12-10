@@ -497,10 +497,10 @@ summer_stop
 ```
 
 In the editor, **Debug > Local Multiplayer** sets the same player count; then
-press Play. From a terminal (`<summer>` is the Summer editor executable):
+press Play. From a terminal (`<summer>` is the `SummerEngine` runtime executable and `<summer-export>` is the sibling `summer-export` tool beside it):
 
 ```sh
-<summer> --headless --path . --import
+<summer-export> --headless --path . --import --quit
 <summer> --path . --summer-local-play 2 --summer-local-play-headless --summer-local-play-timeout 15
 ```
 
@@ -539,7 +539,7 @@ else sees it move smoothly.
 <!-- shell-commands: generated from the operation catalog by npm run generate:registry; do not edit by hand -->
 ## From a shell
 
-No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@4.9.2` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
+No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@latest` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
 
 | In this skill | Command |
 |---|---|

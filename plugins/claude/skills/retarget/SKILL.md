@@ -199,7 +199,7 @@ same rigged `.glb`, nothing needs retargeting — instance the scene.
 Path B is the fallback and works file-first without MCP:
 
 1. Create a `BoneMap` `.tres` resource referencing a `SkeletonProfileHumanoid` profile and mapping each profile bone name to the source rig's bone name.
-2. In the source `.glb`'s `.import` sidecar, point its skeleton retarget option (`retarget/bone_map`) at that `.tres` file and let Summer Studio's background importer (or `<engineBinaryPath> --headless --path . --import`) re-import the model.
+2. In the source `.glb`'s `.import` sidecar, point its skeleton retarget option (`retarget/bone_map`) at that `.tres` file and let Summer Studio's background importer (or `project.import_assets` / the sibling `summer-export` binary beside `engineBinaryPath` with `--headless --path . --import --quit`) re-import the model.
 3. In the target character's `.tscn`, add a `RetargetModifier3D` node under `Skeleton3D` with the same `SkeletonProfileHumanoid` profile.
 
 The upstream engine docs cover this under "Retargeting 3D Skeletons".
@@ -224,7 +224,7 @@ The upstream engine docs cover this under "Retargeting 3D Skeletons".
 <!-- shell-commands: generated from the operation catalog by npm run generate:registry; do not edit by hand -->
 ## From a shell
 
-No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@4.9.2` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
+No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@latest` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
 
 | In this skill | Command |
 |---|---|

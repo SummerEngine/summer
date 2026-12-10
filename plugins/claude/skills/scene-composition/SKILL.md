@@ -127,7 +127,7 @@ What actually goes wrong when you hand-write scenes is mundane and checkable:
 a `SubResource("id")` with no matching `[sub_resource id="id"]` block, a
 `parent=` path naming a node that isn't declared above it, or an
 `[ext_resource path=...]` pointing at a file that hasn't been imported yet
-(`--headless --import`, or `summer_import_from_url`, before it will load).
+(`project.import_assets`, `summer-export --headless --path . --import --quit`, or `summer_import_from_url`, before it will load).
 
 So: use MCP when it's connected because the ops are undoable as one step and the
 engine validates paths for you. When it isn't, write the `.tscn` and then open it
@@ -169,7 +169,7 @@ This skill creates and mutates scene files. Always ask before applying: "May I c
 <!-- shell-commands: generated from the operation catalog by npm run generate:registry; do not edit by hand -->
 ## From a shell
 
-No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@4.9.2` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
+No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@latest` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
 
 | In this skill | Command |
 |---|---|

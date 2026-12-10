@@ -35,11 +35,11 @@ summer_stop
 **Editor:** **Debug > Local Multiplayer**, pick the player count, press Play.
 The client windows tile side by side.
 
-**Terminal** (`<summer>` is the Summer editor executable). Import once after
-adding scripts so their classes register:
+**Terminal** (`<summer>` is the `SummerEngine` runtime executable; `<summer-export>` is the sibling `summer-export` tool beside it). Import once after
+adding scripts so their classes register (or call `project.import_assets` in Studio):
 
 ```sh
-<summer> --headless --path . --import
+<summer-export> --headless --path . --import --quit
 <summer> --path . --summer-local-play 2 --summer-local-play-timeout 30
 ```
 
@@ -242,7 +242,7 @@ gaps on the `.zip` you upload.
 | Read only `summer_get_console` | `summer_get_diagnostics` after each play | Runtime errors live in the debugger |
 | Put bot or test code under `test/` and load it from the game | Keep the bot in `client/`, enabled by `--bot` | Debug folders are left out of the players' pack |
 | Wait for `session_left` in a local test | Watch `session_disconnected` | Local Play ends Sessions only when the World ends |
-| Skip the import pass after adding scripts | `<summer> --headless --path . --import` first | New classes are unknown until imported |
+| Skip the import pass after adding scripts | `<summer-export> --headless --path . --import --quit` (or `project.import_assets`) first | New classes are unknown until imported |
 
 ## Next
 
@@ -251,7 +251,7 @@ gaps on the `.zip` you upload.
 <!-- shell-commands: generated from the operation catalog by npm run generate:registry; do not edit by hand -->
 ## From a shell
 
-No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@4.9.2` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
+No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@latest` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
 
 | In this skill | Command |
 |---|---|

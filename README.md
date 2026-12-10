@@ -56,7 +56,9 @@
 | **Skills** | Game-dev know-how your agent loads: movement, combat, multiplayer, VFX, audio, UI, level design and more. |
 | **CLI** (`summer`) | Installs the engine, signs you in, sets up your agent, creates projects from templates and publishes games. |
 
-This repo is not the engine itself. The CLI downloads the Summer Engine app for you.
+For Codex, run `npx -y summer-engine@latest setup codex --yes`. The standalone MCP starts without the desktop app. Sign in with `npx -y summer-engine@latest login` to use cloud generation and the asset library.
+
+In the next npm release, open Summer Editor during that same Codex session. Use `editor_help` to find a native operation and `editor_exec` to run it. Closing the editor leaves cloud generation available. The assets-only profile keeps its cloud-only tool list.
 
 With Summer installed, your agent can:
 

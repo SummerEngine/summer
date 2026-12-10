@@ -497,10 +497,10 @@ summer_stop
 ```
 
 In the editor, **Debug > Local Multiplayer** sets the same player count; then
-press Play. From a terminal (`<summer>` is the Summer editor executable):
+press Play. From a terminal (`<summer>` is the `SummerEngine` runtime executable and `<summer-export>` is the sibling `summer-export` tool beside it):
 
 ```sh
-<summer> --headless --path . --import
+<summer-export> --headless --path . --import --quit
 <summer> --path . --summer-local-play 2 --summer-local-play-headless --summer-local-play-timeout 15
 ```
 

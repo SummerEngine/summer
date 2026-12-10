@@ -243,10 +243,10 @@ Reach for these before reaching for `--import`:
 2. **`.dds` and `.po` load raw.** They are the only formats that need no `.import` and ship as-is. A DDS is a 128-byte header plus raw pixels, which a script can emit directly.
 3. **`summer_import_from_url`** already does its own rescan-and-settle in-process, so assets that arrive that way are registered without any of this.
 
-Only when none of those fit — you genuinely need a `.png` on disk to become a texture — run the import:
+Only when none of those fit — you genuinely need a `.png` on disk to become a texture — use `project.import_assets` in Studio or run `--import` with the sibling `summer-export` binary beside `SummerEngine` (the `SummerEngine` runtime binary itself does not accept `--import`):
 
 ```bash
-<engine-binary> --headless --disable-crash-handler --path <project-dir> --import
+<summer-export> --headless --disable-crash-handler --path <project-dir> --import --quit
 ```
 
 **Judge it by the `.import` sidecar and the file in `.godot/imported/`, not by the exit status.** If those exist the import succeeded, however the process died. Do not retry blindly. Measured 3/3 clean on 4.6.1; a wider sample put `--import` aborts at 2/12 against `--editor`'s 3/50, statistically the same background boot-abort rate rather than an `--import`-specific crash.
@@ -279,10 +279,10 @@ Run `--import` after **any** batch of raw asset files you wrote yourself — tex
 
 ### Export a build
 
-Prefer Studio's **Export Build** dialog (**Publish → Export build…** / `⌘K` → **Export Build**), `editor_exec` (`project.export`), or `summer export build --platform "<preset>"` first. For direct headless runtime invocations, `export_presets.cfg` is plain text you can edit directly, then run:
+Prefer Studio's **Export Build** dialog (**Publish → Export build…** / `⌘K` → **Export Build**), `editor_exec` (`project.export`), or `summer export build --platform "<preset>"` first. For direct headless export invocations, `export_presets.cfg` is plain text you can edit directly, then run the sibling `summer-export` binary beside `SummerEngine`:
 
 ```bash
-<engine-binary> --headless --path <project-dir> --export-release "macOS" <out-dir>/Game.app
+<summer-export> --headless --path <project-dir> --export-release "macOS" <out-dir>/Game.app
 ```
 
 Exit code 0 and a real bundle on disk are the success condition — check both. Export templates for the engine's exact version must be installed, or the export fails.

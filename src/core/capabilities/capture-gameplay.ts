@@ -2,7 +2,7 @@ import { existsSync, openSync, readdirSync, readFileSync, readSync, closeSync, s
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { platform } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { findEngineBinary } from "../engine-install.js";
 import { runEngine, type EngineRun } from "./engine-run.js";
 import { resolveExportProject } from "./export-game.js";
@@ -650,12 +650,14 @@ export async function captureGameplay(
   let imported = false;
   const importCheck = importState(project);
   if (importCheck.needed) {
-    const run = await deps.run(binary, ["--headless", "--import", "--disable-crash-handler", "--path", project], IMPORT_TIMEOUT_MS);
+    const siblingExport = [join(dirname(binary), "summer-export"), join(dirname(binary), "summer-export.exe")].find((candidate) => existsSync(candidate));
+    const importBinary = siblingExport ?? binary;
+    const run = await deps.run(importBinary, ["--headless", "--import", "--disable-crash-handler", "--path", project], IMPORT_TIMEOUT_MS);
     if (run.timedOut || !existsSync(join(project, ".godot"))) {
       throw new BuildToolError(
         "import_failed",
         "Summer Engine could not import the project's assets before the capture.",
-        "Recovery: open the project once in Summer Engine (or run the engine with --headless --import), then capture again.",
+        "Recovery: open the project once in Summer Engine (or run the sibling summer-export binary with --headless --import), then capture again.",
         undefined,
         { output: outputTail(run.output) }
       );

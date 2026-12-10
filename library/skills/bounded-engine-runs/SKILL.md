@@ -53,8 +53,8 @@ When invoking the managed `SummerEngine` runtime directly (`<summer>` / `<summer
 
 ## 2. Imports and parse errors
 
-- New `class_name` scripts are unknown to `-s` scripts until an import pass registers them:
-  `<summer> --headless --audio-driver Dummy --path . --import`.
+- New `class_name` scripts and raw assets are unknown to `-s` scripts until an import pass registers them. Use `project.import_assets` in Studio, or run the sibling `summer-export` binary beside `SummerEngine` (the `SummerEngine` runtime itself does not run `--import`):
+  `<summer-export> --headless --audio-driver Dummy --path . --import`.
 - The first import may rewrite `project.godot` (reorder keys, add a `[summer]` section; one trial saw a
   hand-written `[rendering]` section dropped). Check `git diff project.godot` after it, and pass renderer
   choices on the command line (`--rendering-method ...`) when a run depends on them.

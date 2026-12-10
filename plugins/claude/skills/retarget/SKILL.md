@@ -199,7 +199,7 @@ same rigged `.glb`, nothing needs retargeting — instance the scene.
 Path B is the fallback and works file-first without MCP:
 
 1. Create a `BoneMap` `.tres` resource referencing a `SkeletonProfileHumanoid` profile and mapping each profile bone name to the source rig's bone name.
-2. In the source `.glb`'s `.import` sidecar, point its skeleton retarget option (`retarget/bone_map`) at that `.tres` file and let Summer Studio's background importer (or `<engineBinaryPath> --headless --path . --import`) re-import the model.
+2. In the source `.glb`'s `.import` sidecar, point its skeleton retarget option (`retarget/bone_map`) at that `.tres` file and let Summer Studio's background importer (or `project.import_assets` / the sibling `summer-export` binary beside `engineBinaryPath` with `--headless --path . --import --quit`) re-import the model.
 3. In the target character's `.tscn`, add a `RetargetModifier3D` node under `Skeleton3D` with the same `SkeletonProfileHumanoid` profile.
 
 The upstream engine docs cover this under "Retargeting 3D Skeletons".

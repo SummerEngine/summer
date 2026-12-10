@@ -53,23 +53,24 @@ Export the bundle (in Studio: **Publish → Export build…** or `⌘K` → **Ex
 of it:
 
 ```sh
-<summer> --headless --path . --import
-<summer> --headless --path . --export-release "summer.games" build/<game>.summer.zip
+<summer-export> --headless --path . --import --quit
+<summer-export> --headless --path . --export-release "summer.games" build/<game>.summer.zip
 mkdir -p build/bundle
 unzip -o build/<game>.summer.zip server.pck client.pck summer-bundle.json config/summer.build.json -d build/bundle
 ```
 
 ```powershell
 # Windows PowerShell: the same steps. Set $summer to the managed SummerEngine
-# runtime path (engineBinaryPath / Settings → Runtime). The Windows runtime writes its output to --log-file.
+# runtime path (engineBinaryPath / Settings → Runtime) and $summerExport to the sibling summer-export.exe.
 $summer = "<engineBinaryPath>"
-function Run-Summer([int]$seconds, [string]$log, [string[]]$engineArgs) {
+$summerExport = Join-Path (Split-Path $summer) "summer-export.exe"
+function Run-Summer([int]$seconds, [string]$log, [string[]]$engineArgs, [string]$bin = $summer) {
   $quoted = ($engineArgs + @('--log-file', $log) | ForEach-Object { '"' + $_ + '"' }) -join ' '
-  $p = Start-Process $summer -ArgumentList $quoted -PassThru -NoNewWindow
+  $p = Start-Process $bin -ArgumentList $quoted -PassThru -NoNewWindow
   if (-not $p.WaitForExit($seconds * 1000)) { $p | Stop-Process }
 }
-Run-Summer 600 build\import.log '--headless','--path','.','--import'
-Run-Summer 600 build\export.log '--headless','--path','.','--export-release','summer.games','build\<game>.summer.zip'
+Run-Summer 600 build\import.log '--headless','--path','.','--import','--quit' $summerExport
+Run-Summer 600 build\export.log '--headless','--path','.','--export-release','summer.games','build\<game>.summer.zip' $summerExport
 Expand-Archive build\<game>.summer.zip -DestinationPath build\bundle -Force
 ```
 
@@ -79,7 +80,7 @@ runs the engine through `Run-Summer` and searches its log with `Select-String`.
 A game without a server has no `server.pck` and may have no `config/`; `unzip` then
 warns about the missing names and extracts the rest.
 
-`<summer>` is the managed `SummerEngine` runtime executable (from `summer_get_project_context` → `engineBinaryPath` or **Settings → Runtime**). Two look-alikes hide real
+`<summer>` is the managed `SummerEngine` runtime executable (from `summer_get_project_context` → `engineBinaryPath` or **Settings → Runtime**), and `<summer-export>` is the sibling `summer-export` binary beside it (required for `--import` and `--export-*`). Two look-alikes hide real
 failures:
 
 - **A server pack exported on its own** with your server preset

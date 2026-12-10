@@ -123,26 +123,26 @@ In Studio: open **Publish → Export build…** (or `⌘K` / `Ctrl+K` → **Expo
 summer export build --platform "summer.games"
 ```
 
-Or invoke the managed `SummerEngine` runtime directly (`<summer>` resolved via `summer_get_project_context` → `engineBinaryPath` or **Settings → Runtime**):
+Or invoke the sibling `summer-export` tool directly (`<summer-export>` sits beside `SummerEngine` in `engineBinaryPath`'s directory from `summer_get_project_context` or **Settings → Runtime** — the `SummerEngine` runtime itself does not run `--import` or `--export-*`):
 
 ```sh
-<summer> --headless --path . --import
-<summer> --headless --path . --export-release "summer.games" build/courtyard.summer.zip
+<summer-export> --headless --path . --import --quit
+<summer-export> --headless --path . --export-release "summer.games" build/courtyard.summer.zip
 ```
 
 On Windows, in PowerShell. `Run-Summer` bounds a run and keeps its output,
-because the Windows runtime writes it to `--log-file`; step 4 uses it again
-(set `$summer` to `engineBinaryPath` from `summer_get_project_context` / **Settings → Runtime**):
+because the Windows binaries write it to `--log-file`; step 4 uses `$summer` for runtime tests and `$summerExport` (the sibling `summer-export.exe` beside `$summer`) for import and export:
 
 ```powershell
 $summer = "<engineBinaryPath>"
-function Run-Summer([int]$seconds, [string]$log, [string[]]$engineArgs) {
+$summerExport = Join-Path (Split-Path $summer) "summer-export.exe"
+function Run-Summer([int]$seconds, [string]$log, [string[]]$engineArgs, [string]$bin = $summer) {
   $quoted = ($engineArgs + @('--log-file', $log) | ForEach-Object { '"' + $_ + '"' }) -join ' '
-  $p = Start-Process $summer -ArgumentList $quoted -PassThru -NoNewWindow
+  $p = Start-Process $bin -ArgumentList $quoted -PassThru -NoNewWindow
   if (-not $p.WaitForExit($seconds * 1000)) { $p | Stop-Process }
 }
-Run-Summer 600 build\import.log '--headless','--path','.','--import'
-Run-Summer 600 build\export.log '--headless','--path','.','--export-release','summer.games','build\courtyard.summer.zip'
+Run-Summer 600 build\import.log '--headless','--path','.','--import','--quit' $summerExport
+Run-Summer 600 build\export.log '--headless','--path','.','--export-release','summer.games','build\courtyard.summer.zip' $summerExport
 Get-Content build\export.log -Tail 12
 ```
 

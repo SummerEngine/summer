@@ -125,6 +125,28 @@ describe("captureGameplay", () => {
     expect(result.imported).toBe(true);
   });
 
+  it("uses the sibling summer-export binary for --import when installed beside the runtime", async () => {
+    await rm(join(project, ".godot"), { recursive: true });
+    const binDir = join(root, "bin");
+    await mkdir(binDir, { recursive: true });
+    const runtimeBin = join(binDir, "SummerEngine");
+    const exportBin = join(binDir, "summer-export");
+    await writeFile(runtimeBin, "");
+    await writeFile(exportBin, "");
+    const binaries: string[] = [];
+    const baseRun = fakeRun();
+    const result = await captureGameplay({ project }, {
+      findBinary: () => runtimeBin,
+      run: async (binary, args) => {
+        binaries.push(binary);
+        return baseRun(binary, args);
+      },
+      now: () => new Date("2026-10-09T12:00:00Z"),
+    });
+    expect(binaries).toEqual([exportBin, runtimeBin]);
+    expect(result.imported).toBe(true);
+  });
+
   it("names the engine's failure when no frame was saved", async () => {
     const run = fakeRun(1920, 1080, { ok: false, failure_reason: "no_main_scene", error: "No main scene", frames: [] });
     const error = await captureGameplay({ project }, deps(run)).catch((e) => e);

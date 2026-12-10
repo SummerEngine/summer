@@ -1,3 +1,4 @@
+import { registerOpenEditorTools } from "./open-editor.js";
 import { McpServer, type RegisteredTool, type ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolRequestSchema, ListToolsRequestSchema, type Tool, type ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -586,6 +587,7 @@ export function createMcpServer(
     // Studio page ops go to the running app's own Studio tab when it offers them (no engine launch).
     const studio = (op: string, input: Record<string, unknown>) => runInAppStudio(op, input, () => getClient({ launch: false }));
     applyOpsSurface(server, { engine, cloud: options.cloud ?? NO_CLOUD, legacy: options.legacy === true, files, studio });
+    if (engine && !editorChat) registerOpenEditorTools(server, currentMcpEngineSelection);
   }
   if (editorChat) gateEditorChat(server);
 

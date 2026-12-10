@@ -670,7 +670,7 @@
       "id": "skill/bounded-engine-runs",
       "kind": "skill",
       "version": "1.0.1",
-      "content_hash": "db3626b41cae2e10fc12fae3975a1b9936efd384b56fbd52e79e808990de1b77",
+      "content_hash": "98ebbe0fc467188547cb9f1bdc343b53822c4d3f773ede65b45da8f7e5487a79",
       "summary": "Run Summer headless or offscreen safely: time limits, one engine per project, import passes, crash checks.",
       "use_when": [
         "running the engine from a shell or agent for tests, imports, captures or bots",
@@ -1292,7 +1292,7 @@
       "id": "skill/debug",
       "kind": "skill",
       "version": "1.0.5",
-      "content_hash": "7e565142e4cdae25fe90dca39f2f7f40c4b63d9efe027715a5237981c316dd23",
+      "content_hash": "612270e297d101ec67f6f55138f076a8cfca785fcf9c66213e0a64182f74bcba",
       "summary": "Disciplined bug, crash and error loop: script errors, console, debugger, hypothesis, fix, verify.",
       "use_when": [
         "the user reports a bug, crash, error, or unexpected behavior in a Summer project, before making code or scene changes",
@@ -1528,7 +1528,7 @@
       "id": "skill/driving-the-editor-ui",
       "kind": "skill",
       "version": "1.0.0",
-      "content_hash": "b9a869a03c2ece3c93760dd4942877e1aeddcc7956928ee0691d45b2c2ca37d0",
+      "content_hash": "6d484ca62e57978a0904786b26ac5a1ffc116158494ea314bcb480be1351a651",
       "summary": "Drive the editor UI by name: run actions, clear blocking dialogs, switch screens, read a dock.",
       "use_when": [
         "an editor-workflow step a human would do with the mouse — open the Import dock, switch the 2D/3D/Script main screen, toggle a bottom panel, open an editor dialog by name",
@@ -1615,7 +1615,7 @@
       "id": "skill/export-and-ship",
       "kind": "skill",
       "version": "1.0.3",
-      "content_hash": "f9013baecccf26af95b4548aedd1c895f1256e28c5ab8e1e1d42cb57f345f044",
+      "content_hash": "4557defd8eae59cdd8009cd442bd6db2f983a2fea9ee6416785d6e9ef3f0a2d0",
       "summary": "Prepare a game export: check templates and targets, validate release assets, build after approval.",
       "use_when": [
         "the user wants to assess or prepare a Summer game export — Steam, itch, HTML5, iOS, Android targets as available in the installed build",
@@ -2014,7 +2014,7 @@
       "id": "skill/headless-scripting",
       "kind": "skill",
       "version": "1.1.3",
-      "content_hash": "5f4573a964c39168eed233e94f4959991709b352486bf7494a7300ba737adeda",
+      "content_hash": "3e7858619ab8ef6d8be0962c7307042a952d5cf0647b3510bfd0cef32f97ffad",
       "summary": "Run a GDScript file against Summer Engine from the shell for what no MCP tool does: navmesh, TileSets.",
       "use_when": [
         "a Summer project needs an operation no MCP tool exposes — baking a navmesh, generating collision shapes, authoring an Animation, building a TileSet, re-importing assets",
@@ -2105,7 +2105,7 @@
       "id": "skill/in-game-purchases",
       "kind": "skill",
       "version": "1.1.0",
-      "content_hash": "f69c5122f960b3129cb90a5724d28e46ba38df189db4b1db2b7f5909a4c65819",
+      "content_hash": "56f37077e80782ffe5705eb8d3e18c9fbe56952e686cc764e0d2aa25edf864a9",
       "summary": "Sell items for Sparks via the Summer purchase sheet: checkout, not enough Sparks, unlocks, grants.",
       "use_when": [
         "adding a shop, buy button or paid item to a Summer game and wiring request_checkout",
@@ -2382,7 +2382,7 @@
       "id": "skill/multiplayer",
       "kind": "skill",
       "version": "1.0.1",
-      "content_hash": "e80e814ec51585563c4292c0e7e14602beb381bf174ac57d4bceefcd0159430d",
+      "content_hash": "c79704c9986a94b2f99a88066d0ddd29f7cb51cfc77168f6f4f25dd452faaf42",
       "summary": "Start here for Summer multiplayer: how authority, clients, Worlds and Sessions fit, and what comes next.",
       "use_when": [
         "the user wants multiplayer, co-op, PvP, online play over the internet, or to play with friends in a Summer game",
@@ -2510,7 +2510,7 @@
       "id": "skill/multiplayer-publish",
       "kind": "skill",
       "version": "1.0.3",
-      "content_hash": "ac8ba4b38bbd97df353c48c40532dbc2c25826b8fd2be0716d296418777fcd61",
+      "content_hash": "127fdc5e51f6d3a0a0ed42c7a212d70843955870fa1ff77296d6c3d53181c6e7",
       "summary": "Ship a hosted Summer multiplayer game: the bundle, server preset, pre-upload checks, a new Build.",
       "use_when": [
         "publishing a hosted Summer multiplayer game online so other players can join it",
@@ -2910,7 +2910,7 @@
       "id": "skill/playtesting-a-feature",
       "kind": "skill",
       "version": "1.1.2",
-      "content_hash": "af663eb29d45aae6c2d9dbc9d2da7a16cc4aa0e4af35d0fbcc72a1a9ac678a6c",
+      "content_hash": "4181e1e7b863f23fb5d9ef27be21c26cca04c251399f9d00b90a5986b0eff706",
       "summary": "Before calling a gameplay feature done, run the game and walk through it. Static checks do not count.",
       "use_when": [
         "about to claim a gameplay feature is done, shipped, or working — requires actually running the game and walking through the feature first",
@@ -3185,7 +3185,7 @@
       "id": "skill/release-readiness",
       "kind": "skill",
       "version": "1.0.1",
-      "content_hash": "6815bc3e9243c1517e783723fc1806de389254f52a01f02ef4ce89266558ae00",
+      "content_hash": "4e078fac4a301a3ce4cb77b0bba8c508372fea49fa584808d343f605c1d56e74",
       "summary": "Prove players can play a Summer release: server, online join, progress, files.",
       "use_when": [
         "before uploading, promoting or releasing a new version to players: is it ready to release",
@@ -3236,7 +3236,7 @@
       "id": "skill/remote-deploy",
       "kind": "skill",
       "version": "1.0.2",
-      "content_hash": "68840c53c23802a95a6f391780799a0a76e6ebfc9703aebbb0cb87861bef0164",
+      "content_hash": "783276b374a5e0f02fe409406e8af4d1e95cd01a95be6328d050c13542400e8d",
       "summary": "Run or test the game on a real phone, tablet or computer with Remote Deploy and on-device debugging.",
       "use_when": [
         "the user wants to run or test the game on a real target instead of the editor — a phone, tablet, or another computer",
@@ -3264,7 +3264,7 @@
       "id": "skill/retarget",
       "kind": "skill",
       "version": "1.0.3",
-      "content_hash": "a08083607ae38b959d9ec71d7f2212483f81b34e5f1a06b4ab67b462831fec48",
+      "content_hash": "959fca809688c336748df4bcff44cbd2b7698f386e4512946ddd7c3455d95ea9",
       "summary": "Apply animation clips from one rigged character to another: one clip library, many models.",
       "use_when": [
         "applying existing animation clips from one rigged character to a different rigged character — sharing one animation library across models",
@@ -4587,7 +4587,7 @@
       "id": "skill/summer-store",
       "kind": "skill",
       "version": "1.2.0",
-      "content_hash": "43433f5c2471caf0f6006235c450beeb1ce31921f3317034836ae580616a14f1",
+      "content_hash": "fdf4e6d27091bd991aa42d43a8e4e0d4afada3156a079924066fad9cb2af9296",
       "summary": "Sell Summer items for Sparks: shop, checkout, slugs, bundles, sales, owned items, summer.items.json sync.",
       "use_when": [
         "adding a shop, in-game purchases, cosmetics or skins sold for Sparks to a Summer game",
@@ -4966,7 +4966,7 @@
       "id": "skill/using-summer",
       "kind": "skill",
       "version": "1.0.7",
-      "content_hash": "e4283912324b17a9f8142826ba3dff763c99d8c9f2989036d597f60359ac387f",
+      "content_hash": "99aa55e1d7c2d77762881706d69acfdf2734023e2862434c2b44a472ce9148ad",
       "summary": "Session bootstrap: how to find and use Summer skills and the summer-engine MCP before any response.",
       "use_when": [
         "starting any conversation in a Summer Engine project",

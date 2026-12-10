@@ -60,17 +60,13 @@ This rule is about extra engine processes you start from a shell. Opening the Su
 
 ### Finding the binary — do not guess
 
-Call `summer_get_project_context` and read **`engineBinaryPath`**. That is the running engine's own `OS.get_executable_path()`, already resolved through the macOS `.app` bundle to the real inner executable.
+Call `summer_get_project_context` and read **`engineBinaryPath`**. That is the running managed `SummerEngine` runtime's own `OS.get_executable_path()`.
 
 If you are inside a script that is already running in the engine, it is just `OS.get_executable_path()`.
 
-If neither is available (an older engine build that predates `engineBinaryPath`, or no editor running), fall back to the install location for the platform:
+For standard editor or export workflows (exporting builds, reading diagnostics, running playtests), prefer `editor_exec` (inside Summer Studio) or the `summer` CLI (for example `summer export build --platform "<preset>"`) instead of invoking the runtime binary directly.
 
-| Platform | Path |
-|---|---|
-| macOS | `/Applications/Summer.app/Contents/MacOS/Summer` |
-| Windows | `%LOCALAPPDATA%\Summer\current\Summer.exe` |
-| Linux | `~/.summer/engine/summer-linux-x86_64`, or `$SUMMER_ENGINE_BINARY` (see `running-in-the-cloud`) |
+When you genuinely need to launch the managed `SummerEngine` runtime from a shell with no editor running, resolve the active runtime managed by Summer Studio (**Settings → Runtime**) or `$SUMMER_ENGINE_BINARY` (see `running-in-the-cloud` on Linux). Do not hardcode legacy app bundle paths.
 
 <EXTREMELY-IMPORTANT>
 There is no `godot` binary on a Summer user's machine. `godot --headless`, `godot4`, `/usr/local/bin/godot` — none of these exist. A command built on that name fails with "command not found" for every user, and no amount of retrying changes it.
@@ -283,7 +279,7 @@ Run `--import` after **any** batch of raw asset files you wrote yourself — tex
 
 ### Export a build
 
-`export_presets.cfg` is plain text you can write. Then:
+Prefer Studio's **Export Build** dialog (**Publish → Export build…** / `⌘K` → **Export Build**), `editor_exec` (`project.export`), or `summer export build --platform "<preset>"` first. For direct headless runtime invocations, `export_presets.cfg` is plain text you can edit directly, then run:
 
 ```bash
 <engine-binary> --headless --path <project-dir> --export-release "macOS" <out-dir>/Game.app

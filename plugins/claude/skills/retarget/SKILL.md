@@ -196,10 +196,12 @@ same rigged `.glb`, nothing needs retargeting — instance the scene.
 
 ## Fallback (no MCP)
 
-Path B is the fallback and does not need MCP at all. In Summer Engine: select
-the source `.glb` in the FileSystem dock, open the Import tab, create/assign a
-`BoneMap` with a `SkeletonProfileHumanoid` profile, re-import. On the target
-character add a `RetargetModifier3D` under `Skeleton3D` with the same profile.
+Path B is the fallback and works file-first without MCP:
+
+1. Create a `BoneMap` `.tres` resource referencing a `SkeletonProfileHumanoid` profile and mapping each profile bone name to the source rig's bone name.
+2. In the source `.glb`'s `.import` sidecar, point its skeleton retarget option (`retarget/bone_map`) at that `.tres` file and let Summer Studio's background importer (or `<engineBinaryPath> --headless --path . --import`) re-import the model.
+3. In the target character's `.tscn`, add a `RetargetModifier3D` node under `Skeleton3D` with the same `SkeletonProfileHumanoid` profile.
+
 The upstream engine docs cover this under "Retargeting 3D Skeletons".
 
 ## Handoff

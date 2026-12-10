@@ -17,6 +17,8 @@ several agents share one project on one machine.
 
 ## 1. Every run is bounded, muted and alone
 
+When invoking the managed `SummerEngine` runtime directly (`<summer>` / `<summer.exe>` below), resolve the executable via `summer_get_project_context` (`engineBinaryPath`) or Studio's managed runtime in **Settings → Runtime** — do not hardcode legacy install paths. Prefer `editor_exec` or the `summer` CLI (`summer export build`, `summer engine ...`) for standard workflows whenever available.
+
 - **Bound it.** macOS has no `timeout`. Wrap runs so the engine itself gets killed:
   ```sh
   perl -e 'alarm shift; exec @ARGV' 180 <summer> --headless --path . -s res://tests/run_tests.gd
@@ -102,3 +104,13 @@ several agents share one project on one machine.
 - `headless-scripting` (writing the SceneTree scripts these runs execute)
 - `multiplayer-testing` (Local Play bot runs)
 - `compatibility-renderer-traps` (dual-renderer captures)
+
+<!-- shell-commands: generated from the operation catalog by npm run generate:registry; do not edit by hand -->
+## From a shell
+
+No Summer MCP tools in this session? Run each one as a command; when `summer --version` is missing or below 4.0, use `npx -y summer-engine@4.9.2` in place of `summer`. Fields are flags in kebab-case (`--scene-path res://main.tscn`) or one `--input '<json>'`, and `summer ops describe <op>` prints the exact input. The `summer-cli` skill has the rest.
+
+| In this skill | Command |
+|---|---|
+| `summer_get_project_context` | `summer engine get-project-context` |
+<!-- /shell-commands -->

@@ -234,10 +234,10 @@ Don't ask reflexively. A saved frame sequence answers most "did it visually work
 
 ## When the engine isn't running
 
-`RunVerification` is dispatched by the editor, so it needs the editor running. **The verify instance itself does not.** You can spawn exactly the same probe runtime straight from your shell, with no editor at all:
+`RunVerification` is dispatched by the editor, so it needs the editor running. **The verify instance itself does not.** You can spawn the same probe runtime straight from your shell against the managed `SummerEngine` runtime (`<engineBinaryPath>` from `summer_get_project_context` or **Settings → Runtime**, or use `editor_exec` / `summer` CLI when available):
 
 ```bash
-/Applications/Summer.app/Contents/MacOS/Summer \
+<engineBinaryPath> \
   --path <project-dir> \
   --summer-verify <abs-path-to-probe.gd> \
   --summer-verify-out <abs-out-dir> \
@@ -277,6 +277,7 @@ No Summer MCP tools in this session? Run each one as a command; when `summer --v
 | `summer_get_console` | `summer engine get-console` |
 | `summer_get_debugger_errors` | `summer engine get-debugger-errors` |
 | `summer_get_diagnostics` | `summer engine get-diagnostics` |
+| `summer_get_project_context` | `summer engine get-project-context` |
 | `summer_get_runtime_tree` | `summer engine get-runtime-tree` |
 | `summer_inspect_runtime_node` | `summer engine inspect-runtime-node` |
 | `summer_is_running` | `summer engine is-running` |

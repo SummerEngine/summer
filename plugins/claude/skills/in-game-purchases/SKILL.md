@@ -96,10 +96,11 @@ The operation returned by `request_checkout` also completes: ok on
 
 Items are named by **slug** (Studio's "Item key", e.g. `sword`), which is
 the same in staging and production. Definition ids (`item_…`) differ between
-them, so never hard-code one. The slug getters need a Summer version that
-carries them (newer than 0.7.3); on an older one, use each environment's
-definition id with `has_owned_definition()` and `get_definition_id()`. The
-`summer-store` skill shows how to check.
+them, so never hard-code one. Current Summer Engine releases ship the slug
+getters (`get_slug()`, `has_owned_slug()`); only legacy pre-0.7.4 runtimes
+require falling back to per-environment definition ids with
+`has_owned_definition()` and `get_definition_id()`. The `summer-store` skill
+covers the full store API.
 
 ```gdscript
 extends Node

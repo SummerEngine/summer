@@ -518,7 +518,6 @@ export function createMcpServer(
       instructions:
         // Native asset jobs deliver to editor chat; other jobs retain normal tracking.
         (editorChat ? editorChatInstructions(instructions) : instructions) +
-        (surface === "v4" && engine && !editorChat ? " With the native Summer Editor open, use editor_help and editor_exec. Cloud generation works independently." : "") +
         (options.notice ? ` ${options.notice} Tell the person once.` : ""),
     }
   );

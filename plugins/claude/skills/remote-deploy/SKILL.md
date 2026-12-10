@@ -13,7 +13,7 @@ paths: ["project.godot", "export_presets.cfg"]
 
 ## Overview
 
-Remote Deploy runs the game on an actual target device — a phone, tablet, or another machine — instead of inside the editor. It exports a **debug** build, installs and launches it on the device, and connects the running game back to the editor's debugger so the Output panel, errors, breakpoints, and profiler all work exactly like a local run.
+Remote Deploy runs the game on an actual target device — a phone, tablet, or another machine — instead of inside the editor. It exports a **debug** build, installs and launches it on the device, and connects the running game back to the editor's debugger so runtime logs, errors, breakpoints, and profiler all work like a local run.
 
 **Capability gate comes first:** before adding a Runnable preset or telling the
 user to pick a device, check the installed Summer Engine's export templates and
@@ -48,12 +48,17 @@ platform toolchain. Report one of:
 - `available`: the matching debug template and toolchain are present;
 - `blocked`: name the missing template, toolchain, signing, or device
   prerequisite;
-- `impossible on this build`: Web on the stock Mono build.
+- `impossible on this build`: Web export for a C# / Mono project (Web/HTML5
+  requires GDScript / non-Mono templates — we recommend against using C# / Mono
+  if you are unsure; native desktop and mobile targets support C#/.NET when the
+  Mono runtime and templates are installed).
 
+Summer Studio 1.0 provides export templates for all 7 targets (**macOS**,
+**Windows Desktop**, **Linux**, **Web**, **Android**, **iOS**, and **visionOS**).
 Stop on `impossible`. On `blocked`, install the missing template (`summer_export_templates`
-`action: "install"`, `includeDebug: true`) after the user agrees, or route the
-user to the toolchain setup. Do not add a preset as if that made the target
-runnable.
+`action: "install"`, `includeDebug: true`, or **Settings → Runtime**) after the
+user agrees, or route the user to the toolchain setup. Do not add a preset as if
+that made the target runnable.
 
 ## Step 2 — prerequisites for a proven target
 
@@ -62,7 +67,7 @@ The button auto-enables the moment a runnable preset **and** at least one detect
 | Requirement | How to satisfy it | Why it matters |
 |---|---|---|
 | A **proven template and toolchain** | Complete step 1 | Without both, a visible target still fails at deploy time. |
-| A **runnable export preset** for that proven platform | Project → Export → add the proven preset → toggle **Runnable** on | A preset that exists but isn't marked Runnable does **not** count. |
+| A **runnable export preset** for that proven platform | Configure the preset in `export_presets.cfg` (with `runnable=true`), via `project.export_presets`, or in the **Export Build** dialog (**Publish → Export build…** / `⌘K` → **Export Build**) | A preset that exists but isn't marked Runnable does **not** count. |
 | A **detected target** | For example, an authorized Android device or a connected, trusted iOS device | The button enables only when at least one target is reported for a runnable platform. |
 
 **Note:** the button does **not** pre-check that templates/toolchain are installed. Enable state is gated only on *runnable preset + detected target*. If templates or the toolchain are missing, the deploy **fails at run time** and the errors appear in a result dialog. So:
@@ -87,7 +92,7 @@ This matters when guiding a user mid-setup (e.g. building out a mobile flow): yo
    signing are installed. Otherwise stop.
 2. Enable Developer Options → USB debugging on the phone; plug it in; accept the "Allow USB debugging?" prompt.
 3. Confirm `adb devices` lists it as `device` (not `unauthorized`).
-4. Project → Export → Android preset → **Runnable** on.
+4. Ensure the Android preset in `export_presets.cfg` has `runnable=true` (or configure it via `project.export_presets` / **Publish → Export build…**).
 5. The phone appears in the Remote Deploy dropdown → pick it.
 
 **iOS**
@@ -98,22 +103,24 @@ This matters when guiding a user mid-setup (e.g. building out a mobile flow): yo
 
 **Web**
 
-Web is unavailable on the stock Summer Mono build. Do not add a Web Runnable
-preset or direct the user to a browser target. Use ordinary local Play for a
-sanity check, or first provision and verify a separate non-Mono-compatible
-export environment.
+Summer Studio 1.0 ships non-threaded Compatibility (WebGL 2) Web export
+templates for GDScript / non-Mono projects (install via `summer_export_templates`
+or **Settings → Runtime**). C# / Mono projects cannot export to Web/HTML5 — if
+you are unsure, prefer GDScript by default so Web and `summer.games` exports
+stay available. For a quick sanity check on a desktop or mobile-only C# project,
+use ordinary local Play or a native target instead.
 
 ## Guiding the user (orchestrator playbook)
 
 When a user says "deploy to my phone" / "run this on device" and the button is greyed:
 
 1. **Prove target capability first** — check the matching debug template
-   (`summer_export_templates`) and the platform toolchain. Stop or route
-   externally if either is absent; Web is impossible on the stock Mono build.
+   (`summer_export_templates`) and the platform toolchain. Stop or install the
+   missing template if absent; remember Web/HTML5 export is GDScript / non-Mono only.
 2. **Check the build is healthy** — a project with script errors won't export.
    - `summer_get_script_errors` and `summer_get_diagnostics` clean? If not, fix those before anything else.
    - `summer_get_console` for "import failed" noise.
-3. **Confirm a runnable preset exists** for the proven target platform — Read/Grep `export_presets.cfg` for the platform and a `runnable=true` entry. If missing, walk them through Project → Export → add preset → mark Runnable.
+3. **Confirm a runnable preset exists** for the proven target platform — Read/Grep `export_presets.cfg` for the platform and a `runnable=true` entry. If missing, add it in `export_presets.cfg` (or via `project.export_presets` / **Publish → Export build…**) with `runnable=true`.
 4. **Confirm the main scene is set** — `summer_project_setting` / `project.godot` `application/run/main_scene`. A deploy to a blank main scene launches to nothing.
 5. **Confirm a device is detected** — plugged in, debugging enabled, authorized.
 6. Then point them at the topnav **Remote Deploy** button → pick the device.

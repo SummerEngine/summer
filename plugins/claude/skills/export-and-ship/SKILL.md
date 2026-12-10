@@ -30,36 +30,61 @@ user-controlled workflows.
 Do this before presenting destinations, writing presets, or constructing an
 export command.
 
-1. Read `engineBinaryPath` from `summer_get_project_context`.
-2. Resolve the matching export-template directory for that exact Summer
-   technical base.
-3. Inventory the installed templates (`summer_export_templates` lists them and
-   installs Summer's macOS, Windows and web templates) and any
+**Never tell a creator they cannot export manually or that exporting requires chat.**
+Creators have three ways to export at any time:
+
+1. **In the editor UI (Export Build dialog):** Click **Publish → Export build…**
+   in the top-right toolbar, or open the Command Palette (`⌘K` / `Ctrl+K`) and
+   run **Export Build** (`project.export_dialog`). It lists every preset in
+   `export_presets.cfg`, supports Pack-only mode, preflight checks, template
+   downloads, and local builds.
+2. **From a terminal or script:** Run `summer export preflight --platform "<preset>"`
+   and `summer export build --platform "<preset>"` (or `--pack-only` for `.pck`-only
+   builds).
+3. **Through an agent / MCP:** Use `editor_exec` (`project.export`,
+   `project.export_presets`, `project.export_templates`) or `summer_export_game`
+   / `summer_export_templates`.
+
+Check capability in order:
+
+1. Inventory the installed templates (`summer_export_templates` /
+   `project.export_templates` with `action: "status"` or `"list"`) and any
    `custom_template/release` paths already configured in `export_presets.cfg`.
-4. Build a capability table with `available`, `missing prerequisite`, or
+2. Read `engineBinaryPath` from `summer_get_project_context` if invoking the
+   managed `SummerEngine` runtime directly.
+3. Build a capability table with `available`, `missing prerequisite`, or
    `impossible on this build` for every requested target.
 
-A stock Summer Mono install ships only the macOS template. Web export is
-incompatible with that Mono build. Run `summer_export_templates` before marking
-another target missing: it installs Summer's macOS and Windows templates. Linux,
-Android, and iOS require a matching custom template or an external CI/build
-environment, plus their platform toolchains where applicable.
+Summer Studio 1.0 ships export templates for all 7 targets — **macOS**,
+**Windows Desktop**, **Linux**, **Web**, **Android**, **iOS**, and **visionOS**
+— plus **summer.games** bundles. Missing templates can be installed on demand
+via `summer_export_templates` / `project.export_templates` or **Settings →
+Runtime** (Android, iOS, and visionOS still require their platform toolchains
+and signing identities for final store packaging).
 
-**Hard gate:** an absent template or toolchain means the target is unavailable.
-Do not create its preset, recommend it as a local option, or invoke an export
-command. Route it to an explicitly configured external CI job or stop and tell
-the user which prerequisite is missing. An export pack is not a runnable
-platform build and must not be presented as one.
+**GDScript vs. C# / Mono:** Prefer **GDScript** by default — **we recommend
+against using C# / Mono if you are unsure** (no .NET SDK dependency, faster
+iteration, smaller builds, and full Web/HTML5 + `summer.games` export support;
+use C# / Mono only when the creator specifically wants C# or already has a C#
+codebase). Web/HTML5 export requires non-Mono/GDScript templates; native
+desktop and mobile targets support C#/.NET when the Mono runtime and templates
+are installed.
+
+**Hard gate:** an absent template or toolchain means the target is unavailable
+until installed. Do not invoke a release export for a target whose required
+template or platform toolchain is missing; install the template first (after
+approval) or tell the user which prerequisite is missing. An export pack is not
+a runnable standalone platform build and must not be presented as one.
 
 ### 2. Pick among proven destinations
 
 Offer only targets marked `available` by step 1. Record other requested
 destinations as blocked follow-ups with their exact prerequisite.
 
-> Locally proven targets: **macOS**. Requested but blocked: **Windows**
-> (install the template with `summer_export_templates`), **Web** (non-Mono
-> build), **Android**
-> (template + Android toolchain). Which proven target should I prepare?
+> Locally proven targets: **macOS**, **Web**. Requested but needs prerequisites:
+> **Windows Desktop** (download template with `summer_export_templates`),
+> **Android** (download template + Android SDK/keystore). Which proven target
+> should I prepare?
 
 Each destination has a different list. Multiple destinations = multiple lists. Don't shortcut — the iOS list does not satisfy the Steam list.
 
@@ -75,9 +100,9 @@ summer_get_console                # any "import failed" warnings?
 summer_get_scene_tree             # is the main scene set?
 ```
 
-**Fallback (no MCP):** ask the user to confirm in Summer Engine: Project →
-Project Settings → Application → Run → Main Scene is set, and the Output panel
-has no errors.
+**Fallback (no MCP):** inspect `project.godot` directly for
+`application/run/main_scene`, run `summer export preflight --platform "<preset>"`,
+and check the runtime diagnostics / console logs for any errors.
 
 #### Pre-flight blockers (any one = stop)
 
@@ -143,16 +168,18 @@ Lower bar than Steam. itch is forgiving.
 Build config:
 - Package each proven platform build as a ZIP.
 - Or use `butler push` (itch's CLI) for atomic versioning and patches.
-- A browser build is optional and requires a separately proven non-Mono Web
-  export environment.
+- A browser build uses the **Web** preset (requires GDScript / non-Mono templates).
 
-#### c) Web (HTML5) — unavailable on the stock Mono build
+#### c) Web (HTML5)
 
-Do not recommend or attempt this target from the stock Mono installation.
-Route it to a verified non-Mono Summer-compatible build environment first.
-Once that prerequisite is proven, these browser constraints apply:
+Summer Studio 1.0 ships non-threaded Compatibility (WebGL 2) Web export
+templates (`web_nothreads_{release,debug}.zip`) for GDScript / non-Mono
+projects. C# / Mono projects cannot export to Web/HTML5 — another reason we
+recommend against using C# / Mono if you are unsure.
 
-- No threading without `cross-origin-isolated` headers (most hosts don't set them).
+Browser constraints:
+
+- Non-threaded templates require no `cross-origin-isolated` (COOP/COEP) headers.
 - No ENet — use WebSocket / WebRTC if multiplayer.
 - Long initial load — first-paint is critical. Add a loading screen.
 - File size matters — strip unused features in export preset (no encryption, no debugging, no JavaScript eval if not needed).
@@ -237,18 +264,26 @@ For each preset:
 
 ### 6. Propose the build sequence
 
-> Capability proof: macOS available locally; Windows needs its template
-> (`summer_export_templates`); Linux requires external CI; Web is unavailable
-> on this Mono build. Pre-flight is clean
-> for the macOS preset. May I produce that one proven build now?
+> Capability proof: **macOS** and **Web** are ready locally; **Windows Desktop**
+> needs its template downloaded first (`summer_export_templates`). Pre-flight is
+> clean for the macOS preset. May I produce that one proven build now?
 
 ### 7. Produce a proven build
 
-CLI export is the standard scripted path. **Get the binary from `summer_get_project_context` → `engineBinaryPath`.** Do not type an engine binary name from memory:
+Prefer one of the three managed export paths first:
+
+- **Studio UI:** **Publish → Export build…** or Command Palette (`⌘K` / `Ctrl+K`) → **Export Build**.
+- **Summer CLI:** `summer export build --platform "<PROVEN_PRESET>"` (add `--pack-only` for a `.pck`-only export).
+- **Agent / MCP:** `editor_exec` (`project.export`) or `summer_export_game`.
+
+For direct scripted headless invocations against the managed `SummerEngine`
+runtime, **get the binary from `summer_get_project_context` → `engineBinaryPath`**
+(installed and managed via **Settings → Runtime**). Do not hardcode legacy app
+paths or guess a `godot` binary:
 
 - There is no `godot` on a Summer user's machine.
-- `summer` is the npm CLI, not the engine. It takes subcommands and would never accept `--export-release`.
-- On macOS the engine is `/Applications/Summer.app/Contents/MacOS/Summer`; on Windows, `%LOCALAPPDATA%\Summer\current\Summer.exe`.
+- Use `summer export build --platform "<preset>"` for CLI exports; the `summer` CLI does not take Godot's `--export-release` flag directly.
+- For direct runtime calls, always resolve `<engineBinaryPath>` from `summer_get_project_context` (or `$SUMMER_ENGINE_BINARY` in CI) rather than hardcoding legacy install paths.
 
 After step 1 has marked a preset `available`, substitute only that exact proven
 preset and output:
@@ -296,7 +331,7 @@ For each build:
 Per platform, point the user at the correct upload path:
 
 - **summer.games:** `summer_export_game` writes the summer.games `.zip`; `store.upload_file` uploads it to the game's store listing after the user confirms the exact game, file and version (needs `summer login --store`; through `summer_call` when your client does not list it). If the store refuses this machine's sign-in, the user uploads the `.zip` in Studio instead. The `publish-your-game` skill takes it from there to `store.publish`.
-  - Per platform, the store takes: iPhone, Android, macOS and Windows in the Summer apps = one summer.games bundle (`summer_export_game` `targets`, format `bundle`; no template, no signing; with or without a server). Web = an HTML5 `.zip` (`targets:["web"]`). Summer 0.8.8 exports it with Compatibility (WebGL 2), including projects authored with Forward+ or Mobile. Verify the exact browser build with `release-readiness` check 14. A macOS or Windows download for the store page = `targets:["macos"]` or `["windows"]` with format `download`. Download exports need the template: `summer_export_templates` `install` fetches it from Summer's CDN.
+  - Per platform, the store takes: iPhone, Android, macOS and Windows in the Summer apps = one summer.games bundle (`summer_export_game` `targets`, format `bundle`; no template, no signing; with or without a server). Web = an HTML5 `.zip` (`targets:["web"]`). Summer exports it with Compatibility (WebGL 2), including projects authored with Forward+ or Mobile. Verify the exact browser build with `release-readiness` check 14. A macOS or Windows download for the store page = `targets:["macos"]` or `["windows"]` with format `download`. Download exports need the template: `summer_export_templates` `install` fetches it from Summer's CDN.
   - Hosted games: if `summer_export_game` fails with "… is in the source graph's authority_engine domain, which the client pack leaves out", an authority root in `source-domains.json` holds a file the client loads (often the composition `.tres`). Narrow that root to the server-only files, or move the shared file under a `shared` path, then export again. Every exporter message is in the `multiplayer-publish` skill's export-errors.md; the folder rules are in `multiplayer-project`.
   - Every summer.games bundle: export with the released Summer editor from the download page, never a development build, and export again after updating Summer. Otherwise its scripts can fail to compile on players' devices and the game opens to an empty window, though every upload check passes. `release-readiness` check 7 proves it.
   - Every file the game reads by path at run time (`FileAccess`, `DirAccess`, `load_from_file`) that Summer doesn't import, such as a `.bin` or `.json`, must match the **summer.games** preset's own `include_filter` (Resources > Filters to export non-resource files/folders); a filter on another preset doesn't carry over. A left-out file is no export error, it is just missing on players' devices. Never use `SystemFont` for phone text: on iPhone it draws every glyph as a box. `release-readiness` check 8 lists the pack.

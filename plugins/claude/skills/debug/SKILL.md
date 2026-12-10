@@ -76,7 +76,7 @@ In strict order. Stop at the first one that returns useful signal.
 |---|---|---|
 | 1 | `summer_get_script_errors` | Always start here. Catches GDScript parse errors, missing identifiers, signature mismatches. Cheapest, no side effects. |
 | 2 | `summer_get_diagnostics` | Aggregate console + debugger error counts. One call, broad picture. |
-| 3 | `summer_get_console` | Read the editor Output panel — print statements, warnings, errors that didn't crash. |
+| 3 | `summer_get_console` | Read the runtime/editor console output — print statements, warnings, errors that didn't crash. |
 | 4 | `summer_get_debugger_errors` | Runtime errors caught by the debugger. Use AFTER `summer_play` for runtime-only bugs. |
 | 5 | `summer_get_debugger_warnings` | Warning bodies (file/line/function/callstack). Use when diagnostics reports a non-zero `debugger.warnings`. |
 
@@ -106,7 +106,7 @@ If `summer_get_script_errors` is not listed in this session, use `summer engine 
 
 If the operation returns `engine_not_running` (or "Summer Engine is not running"), follow `summer-cli`'s "Start or reconnect to Summer Engine" sequence: open the existing project yourself, wait for readiness, verify project context, then retry the diagnostic. Use the project's exact path; bare `summer run` fails. Starting the engine does not reload the host's MCP tool list.
 
-Only when neither MCP nor shell access can read the engine, ask the user for the Output and Debugger panel text. Reason over it and continue the diagnostic loop, explicitly noting anything you could not verify. Do not loop on unavailable MCP tools, recreate the project, or substitute stock Godot.
+Only when neither MCP nor shell access can read the engine, ask the user for the runtime console and error output. Reason over it and continue the diagnostic loop, explicitly noting anything you could not verify. Do not loop on unavailable MCP tools, recreate the project, or substitute stock Godot.
 
 ### 3. Hypothesize — one specific theory
 
@@ -138,7 +138,7 @@ Surface the proposed fix in plain language and ask permission. Two patterns:
 ### 5. Fix — minimal, focused
 
 - For GDScript edits: `Read` the 20–40 lines around the error, `Edit` the exact change. Don't read the whole file. Don't reformat. Don't rename other things.
-- For scene edits: use the appropriate `summer_*` tool (`summer_add_node`, `summer_set_prop`, `summer_replace_node`). Send ordered changes in `summer_batch`. Undo once and inspect the result before repeating.
+- For scene edits: in Summer Studio 1.0's file-first workflow, edit `.tscn` / `.tres` files directly on disk (`summerd` refreshes caches and hot-reloads the live viewport). When connected to a legacy MCP-only session, use the appropriate `summer_*` tool (`summer_add_node`, `summer_set_prop`, `summer_replace_node`) or `summer_batch`.
 - **Nested resource properties:** `summer_set_resource_property` works against inline `sub_resource` targets too — pass `nodePath`, `resourceProperty`, and `subProperty` (there is no dotted `"mesh.size"` form). Structural failures (`node not found`, `property is not a resource`, `resource is null`) are explicit errors; a bad value shape is not — a JSON object instead of an engine literal string, a misspelled `key`/`subProperty`, or a wrong-typed value returns `ok:true` yet silently no-ops or coerces destructively on current engines (dict → material cleared; dict → `Color(0,0,0,1)`; newer engines reject these with `unknown_property` / `bad_value_shape` / `type_mismatch`). Pass class names and `Color(...)`/`Vector3(...)` strings, and confirm the fix in the saved `.tscn` or a snapshot diff, never from `ok` alone. See `summer_docs_read` id `reference/mcp-tools-reference`.
 
 ### 6. Verify — re-run the diagnostic that found it

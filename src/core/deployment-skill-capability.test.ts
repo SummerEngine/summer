@@ -28,7 +28,7 @@ describe("repo-lint: deployment skills prove capabilities before actions", () =>
     expect(destination).toBeGreaterThan(proof);
     expect(firstCommand).toBeGreaterThan(destination);
     expect(exportSkill.slice(proof, firstCommand)).toContain(
-      "Do not create its preset"
+      "Do not invoke a release export for a target whose required"
     );
   });
 
@@ -37,8 +37,9 @@ describe("repo-lint: deployment skills prove capabilities before actions", () =>
       /--export-release\s+"(?:Windows Desktop|Linux|macOS|Web|Android|iOS)"/
     );
     expect(exportSkill).toMatch(
-      /Web export is\s+incompatible with that Mono build/
+      /Web\/HTML5 export requires non-Mono\/GDScript templates/
     );
+    expect(exportSkill).not.toMatch(/ships only the macOS template/i);
   });
 
   it("gates remote deploy before preset or device instructions", () => {
@@ -56,6 +57,9 @@ describe("repo-lint: deployment skills prove capabilities before actions", () =>
     expect(prerequisites).toBeGreaterThan(proof);
     expect(deploy).toBeGreaterThan(prerequisites);
     expect(remoteDeploySkill).not.toContain('"Run in Browser"');
-    expect(remoteDeploySkill).toMatch(/Do not add a Web Runnable\s+preset/);
+    expect(remoteDeploySkill).toMatch(
+      /C# \/ Mono projects cannot export to Web\/HTML5/
+    );
+    expect(remoteDeploySkill).not.toMatch(/stock Summer Mono build/i);
   });
 });

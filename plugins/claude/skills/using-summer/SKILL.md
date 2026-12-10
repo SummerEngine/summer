@@ -46,13 +46,8 @@ GDScript is the default creator language. Summer Engine follows its upstream
 technical base continuously, so confirm version-sensitive behavior from the
 engine's own version string. You can write game code in either:
 
-- **GDScript** (`.gd`) — the default. Best supported by Summer skills (see `gdscript-patterns`). Use this unless the user has explicitly chosen C#.
-- **C#** (`.cs`) — supported by the shipped Mono build. The GDScript
-  conventions in `gdscript-patterns` have no C# counterpart yet. When writing C#, use the upstream C# API
-  reference matching the current Summer technical base. The lifecycle, signal
-  API, and export attributes differ, so do not blindly translate GDScript
-  idioms. Confirm that the user wants C# before producing it; switching
-  languages mid-project is painful.
+- **GDScript** (`.gd`) — the default and strongly recommended choice. Best supported by Summer skills (see `gdscript-patterns`), needs no .NET SDK, iterates faster, produces smaller builds, and supports Web/HTML5 and `summer.games` exports.
+- **C#** (`.cs`) — supported for native desktop/mobile targets when the Mono runtime and templates are installed, **but we recommend against using C# / Mono if you are unsure**. Use C# only when the user specifically wants C# or already has a C# codebase (note that Web/HTML5 export requires GDScript / non-Mono templates, and `gdscript-patterns` has no C# counterpart yet). When writing C#, use the upstream C# API reference matching the current Summer technical base and confirm the choice before starting; switching languages mid-project is painful.
 
 Scenes are always `.tscn`/`.scn`. Resources are always `.tres`/`.res`. Drive the engine through `summer_*` tools — do not hand-edit `.tscn` files; the editor holds in-memory state that diverges from disk. 3 or more scene edits are one `summer_run_script` with `scenePath` (snapshot, script, diff, screenshot; see `scene-scripting`), not a chain of single calls.
 

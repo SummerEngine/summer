@@ -49,9 +49,7 @@ check still open.
 ## Test the file you upload
 
 Run the checks on the summer.games `.zip`, not on something close to it.
-Export the bundle (in the editor: **Project > Export**, preset
-**summer.games**, **Export Project**; from an agent: `summer_export_game`; or
-from a terminal), then take the server pack and the packaged build file out
+Export the bundle (in Studio: **Publish → Export build…** or `⌘K` → **Export Build**, preset **summer.games**; from a terminal: `summer export build --platform "summer.games"`; from an agent: `editor_exec` `project.export` or `summer_export_game`), then take the server pack and the packaged build file out
 of it:
 
 ```sh
@@ -62,8 +60,9 @@ unzip -o build/<game>.summer.zip server.pck client.pck summer-bundle.json config
 ```
 
 ```powershell
-# Windows PowerShell: the same steps. Summer.exe writes its output to --log-file.
-$summer = "$env:LOCALAPPDATA\SummerEngine\current\Summer.exe"
+# Windows PowerShell: the same steps. Set $summer to the managed SummerEngine
+# runtime path (engineBinaryPath / Settings → Runtime). The Windows runtime writes its output to --log-file.
+$summer = "<engineBinaryPath>"
 function Run-Summer([int]$seconds, [string]$log, [string[]]$engineArgs) {
   $quoted = ($engineArgs + @('--log-file', $log) | ForEach-Object { '"' + $_ + '"' }) -join ' '
   $p = Start-Process $summer -ArgumentList $quoted -PassThru -NoNewWindow
@@ -80,7 +79,7 @@ runs the engine through `Run-Summer` and searches its log with `Select-String`.
 A game without a server has no `server.pck` and may have no `config/`; `unzip` then
 warns about the missing names and extracts the rest.
 
-`<summer>` is the Summer Engine executable. Two look-alikes hide real
+`<summer>` is the managed `SummerEngine` runtime executable (from `summer_get_project_context` → `engineBinaryPath` or **Settings → Runtime**). Two look-alikes hide real
 failures:
 
 - **A server pack exported on its own** with your server preset
@@ -457,10 +456,10 @@ see which scene starts.
 
 ### 14. Browser play uses Compatibility
 
-**Why.** Summer 0.8.8 Web exports and the 0.8.8 shared player use Compatibility
+**Why.** Current Summer Web exports and the shared browser player use Compatibility
 (WebGL 2), even for a project authored with Forward+ or Mobile. A previously
-published ZIP or pinned shared player keeps its own runtime. For example, the
-0.8.0 shared player can select WebGPU on supported browsers.
+published ZIP or pinned older shared player keeps its own runtime (for example,
+legacy 0.8.0 shared players could select WebGPU on supported browsers).
 
 **Check it.** Boot the exact browser ZIP or shared player. For a shared player,
 record the template version in the play URL. Look for `Compatibility` in the
@@ -514,5 +513,6 @@ No Summer MCP tools in this session? Run each one as a command; when `summer --v
 |---|---|
 | `summer_export_game` | `summer engine export-game` |
 | `summer_get_diagnostics` | `summer engine get-diagnostics` |
+| `summer_get_project_context` | `summer engine get-project-context` |
 | `summer_read_file` | `summer engine read-file` |
 <!-- /shell-commands -->

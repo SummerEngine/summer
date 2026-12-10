@@ -18,12 +18,12 @@ Step 5 of the multiplayer sequence. It assumes the layout from
 
 The summer.games bundle is the only export that has Summer multiplayer. A copy
 exported for Steam, itch.io or the person's own store listing, including the
-Android and iOS presets in **Project > Export**, cannot join a Summer-hosted
+Android and iOS presets in `export_presets.cfg` / **Export Build**, cannot join a Summer-hosted
 World; `multiplayer` explains what to build for those.
 
 ## 1. What gets built
 
-**Project > Export**, preset **summer.games**, **Export Project** to a `.zip`
+Exporting the **summer.games** preset (via **Publish → Export build…** / `⌘K` → **Export Build**, `summer export build --platform "summer.games"`, or `editor_exec` `project.export`) to a `.zip`
 gives one file, the bundle, which becomes one Build:
 
 | Entry | What it is |
@@ -36,7 +36,7 @@ gives one file, the bundle, which becomes one Build:
 Players get `client.pck` on iOS, macOS or Windows (`targetPlatforms` in
 `summer.build.json`). Summer runs `server.pck` on Linux for every World.
 
-Summer 0.8.8 Web exports and its shared browser player use Compatibility
+Current Summer Web exports and the shared browser player use Compatibility
 (WebGL 2). Older published versions can still select WebGPU. Check the
 renderer and first playable scene in the exact browser build with
 `release-readiness` check 14.
@@ -117,9 +117,13 @@ button does it.
 
 ## 3. Export
 
-In the editor: **Project > Export**, select **summer.games**, **Export
-Project**, save as `build/<game>.summer.zip`. Or from a terminal (`<summer>`
-is the Summer editor executable):
+In Studio: open **Publish → Export build…** (or `⌘K` / `Ctrl+K` → **Export Build**), select **summer.games**, and build `build/<game>.summer.zip`. From a terminal, use the Summer CLI:
+
+```sh
+summer export build --platform "summer.games"
+```
+
+Or invoke the managed `SummerEngine` runtime directly (`<summer>` resolved via `summer_get_project_context` → `engineBinaryPath` or **Settings → Runtime**):
 
 ```sh
 <summer> --headless --path . --import
@@ -127,10 +131,11 @@ is the Summer editor executable):
 ```
 
 On Windows, in PowerShell. `Run-Summer` bounds a run and keeps its output,
-because Summer.exe writes it to `--log-file`; step 4 uses it again:
+because the Windows runtime writes it to `--log-file`; step 4 uses it again
+(set `$summer` to `engineBinaryPath` from `summer_get_project_context` / **Settings → Runtime**):
 
 ```powershell
-$summer = "$env:LOCALAPPDATA\SummerEngine\current\Summer.exe"
+$summer = "<engineBinaryPath>"
 function Run-Summer([int]$seconds, [string]$log, [string[]]$engineArgs) {
   $quoted = ($engineArgs + @('--log-file', $log) | ForEach-Object { '"' + $_ + '"' }) -join ' '
   $p = Start-Process $summer -ArgumentList $quoted -PassThru -NoNewWindow
@@ -376,6 +381,7 @@ No Summer MCP tools in this session? Run each one as a command; when `summer --v
 | In this skill | Command |
 |---|---|
 | `summer_export_game` | `summer engine export-game` |
+| `summer_get_project_context` | `summer engine get-project-context` |
 | `summer_project_setting` | `summer engine project-setting` |
 | `summer_read_file` | `summer engine read-file` |
 | `summer_write_file` | `summer engine write-file` |

@@ -169,24 +169,20 @@ The machine holds one store sign-in. To switch, set `SUMMER_GATEWAY_URL` and
 - Never reused by another item of the Game, so game code and the authority
   can safely name items by slug.
 
-**Availability: the platform sends slugs; the game needs the getters.**
-Since 2026-10-16 Summer sends every item's slug to games: the store listing
-carries `StoreItem.slug` and the inventory `InventoryItem.definition_slug`.
-Game code reads them with `SummerStoreItem.get_slug()`,
-`SummerInventoryItem.get_slug()`, `SummerClientItems.has_owned_slug()` and
-`SummerItemSelection.allowed_slugs`. Those getters are not in Summer 0.7.3;
-they come with the next Summer Engine release that carries them (0.7.4, in
-progress). Check the version the game runs on before relying on them. Local
-Play fixtures carry slugs too (step 7).
+**Availability:** Current Summer Engine releases (0.7.4+ and Studio 1.0.x) ship
+every item's slug (`StoreItem.slug` and `InventoryItem.definition_slug`) along
+with `SummerStoreItem.get_slug()`, `SummerInventoryItem.get_slug()`,
+`SummerClientItems.has_owned_slug()`, and `SummerItemSelection.allowed_slugs`.
+Local Play fixtures carry slugs too (step 7). Only legacy pre-0.7.4 runtimes
+lack the slug getters and need the definition-id fallback below.
 
 | Check | Result |
 | --- | --- |
-| `summer_run_script {"scenePath": "res://main.tscn", "source": "func run(ctx):\n\tctx.report(\"slugs\", ClassDB.class_has_method(\"SummerClientItems\", \"has_owned_slug\"))"}` | `slugs: true`: this Summer version has the getters |
-| No MCP: write the slug code, then `summer_get_script_errors` | A "not found" error on `has_owned_slug` or `get_slug`: this version lacks them |
+| `summer_run_script {"scenePath": "res://main.tscn", "source": "func run(ctx):\n\tctx.report(\"slugs\", ClassDB.class_has_method(\"SummerClientItems\", \"has_owned_slug\"))"}` | `slugs: true`: this runtime has the slug getters |
 | Hosted: `get_slug()` returns `""` | That item has no Item key yet: set one in Studio or in `summer.items.json` |
 
-Without the getters, use the definition-id variants in steps 1–3, with each
-environment's definition ids.
+Only if supporting a legacy pre-0.7.4 runtime, fall back to the definition-id
+variants in steps 1–3 with each environment's definition ids.
 
 ## Steps
 
@@ -500,7 +496,7 @@ Walk through every outcome:
 | --- | --- | --- |
 | Create or grant items from game code | Define them in Studio, or in `summer.items.json` synced with `summer_sync_items` | Items are reviewed, and the owner approves every change |
 | Hard-code definition ids | Match by slug | Definition ids differ between staging and production |
-| Assume slug getters work everywhere | Check the Summer version; fall back to definition ids without them | 0.7.3 and older lack them; an item without an Item key reads `""` |
+| Assume every item has a non-empty slug | Set an Item key in Studio or `summer.items.json` | An item without an Item key reads `""` (and legacy pre-0.7.4 runtimes lack slug getters) |
 | Tell the owner an approved sync plan is on sale | Say each item still needs Summer's review, Review activation, and a live Game | Approving the plan only creates or revises the items |
 | Confirm a sync without showing the plan | Dry run, show it, then `confirm` | The plan is what the owner approves |
 | Treat `already_owned` as an error | Show "Owned" | A unique item is one per player |

@@ -28,7 +28,7 @@ A copy of the game distributed anywhere else has **no Summer multiplayer**:
 Steam, itch.io, the creator's own installer, the creator's own App Store or
 Google Play listing. It starts and plays offline, and Summer reports hosted
 play as unavailable (`player_host_unavailable`). The Android and iOS presets
-in **Project > Export** build such a copy: they use stock templates, which
+in **Export Build** (`export_presets.cfg`) build such a copy: they use standalone platform templates, which
 contain none of Summer's networking.
 
 **Ask where the game will be sold before building multiplayer**, and tell the

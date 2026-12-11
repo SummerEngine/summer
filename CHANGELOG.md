@@ -4,6 +4,12 @@ All notable changes to summer-engine will be documented here. Following [Keep a 
 
 ## [Unreleased]
 
+## [4.10.0] - 2026-12-10
+
+- External MCP sessions can generate assets with the editor closed and use `editor_help` and `editor_exec` when Summer is open. A session pinned to a project sends edits to that project.
+
+- The capture tools use the export binary shipped alongside the engine for project imports and exports.
+
 - The store guide now makes clear that you can set features on a draft with either `store.update_listing` or `store.set_details`.
 
 - The CLI and MCP tools now include the accepted job or batch ID when polling or downloading fails, so you can resume existing work.

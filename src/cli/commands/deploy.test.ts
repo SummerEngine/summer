@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +13,7 @@ describe.skipIf(process.platform === "win32")("summer deploy", () => {
   const savedExitCode = process.exitCode;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "summer deploy "));
+    root = realpathSync(mkdtempSync(join(tmpdir(), "summer deploy ")));
     project = join(root, "creator game");
     mkdirSync(project);
     publisher = join(root, "trusted publisher.cjs");

@@ -5576,7 +5576,7 @@
         "type": "object",
         "properties": {
           "kind": {
-            "default": "text-to-3d",
+            "description": "Supplied imageUrls or imageUrl select the source even when kind is text-to-3d. With no pictures, the default is text-to-3d.",
             "type": "string",
             "enum": [
               "text-to-3d",
@@ -5584,7 +5584,7 @@
             ]
           },
           "prompt": {
-            "description": "text-to-3d: what to model.",
+            "description": "What to model from words, or a texture description for the supplied pictures.",
             "type": "string",
             "minLength": 1,
             "maxLength": 600
@@ -5595,7 +5595,7 @@
             "maxLength": 2048
           },
           "imageUrls": {
-            "description": "image-to-3d from 2 to 4 views of the same object (runs on Meshy).",
+            "description": "2 to 4 views of one object for image-to-3d. Uses the selected model if it supports multiple views. A registered single-view model falls back to Meshy v6. Explicit pose or rig requests also force Meshy. For models with directional slots, array positions are front, left, back, right; include that model's required views. Models that take an image list receive it in the supplied order.",
             "minItems": 2,
             "maxItems": 4,
             "type": "array",
@@ -12564,7 +12564,7 @@
     {
       "name": "board.clip_upload",
       "title": "Upload a native game clip",
-      "summary": "Get an upload address for one MP4 clip of the active native game. Verify the game and project in the running engine first. Convert native AVI to H.264 MP4 before upload. PUT the exact bytes with the returned headers; team clips appear in game chat, owner clips are visible only to this account. Reuse captureId and the same metadata on retry.",
+      "summary": "Get an upload URL for a native clip. Verify the active game and project in the running engine. Convert AVI to H.264 MP4, then PUT the exact bytes with the returned headers. Team clips appear in game chat. Owner clips are private to your account. Retry with the same captureId and metadata.",
       "effect": "write",
       "approval": "none",
       "permission": "make",
@@ -13173,7 +13173,7 @@
     {
       "name": "board.preview_begin",
       "title": "Start a private game preview",
-      "summary": "Start an experimental private preview from a compatible local web export. First check the project renderer, Web template and browser; never silently downgrade a Forward+ or Mobile preview to Compatibility, and keep native settings unchanged. Standard WebGL uses Compatibility; the opt-in Summer WebGPU/JSPI profile uses Forward+ or Mobile with a matching template and capable browser. C# and native GDExtensions are unsupported. If unavailable, explain and use native Play or screenshots. Read the summer-board skill. Files stay private to game members. Reuse requestId on retry; next: board.preview_upload for each file.",
+      "summary": "Reserve a local Web export for an experimental preview private to game members. Check renderer, template and browser. Keep native settings. See the summer-board skill for WebGL and WebGPU/JSPI. If unsupported, explain and use native Play or screenshots. Call board.preview_upload for each file.",
       "effect": "write",
       "approval": "none",
       "permission": "make",
@@ -13192,11 +13192,13 @@
             "pattern": "^game_[0-9A-HJKMNP-TV-Z]{26}$"
           },
           "requestId": {
+            "description": "Reuse this ID when retrying the same preview.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "manifest": {
+            "description": "List the exact exported files. Standard WebGL uses Compatibility. For Forward+ or Mobile, use the opt-in Summer WebGPU/JSPI profile with a matching template and capable browser. Never silently switch renderers. C# and native GDExtensions are unsupported.",
             "type": "object",
             "properties": {
               "source": {

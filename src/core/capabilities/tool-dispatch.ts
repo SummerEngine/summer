@@ -35,6 +35,7 @@ import {
   NOT_SIGNED_IN,
   type SummerErrorCode,
 } from "../error-codes.js";
+import { readEditorProjectContext, type EditorContextReader } from "../open-editor.js";
 import { engineSelectionFromEnv } from "../engine.js";
 import {
   missingEngineEventsResult,
@@ -270,6 +271,7 @@ import { enablePluginArgsSchema, enablePluginOp, interpretEnablePluginResult } f
 export type DispatchArgs = Record<string, unknown>;
 
 export interface ToolDispatchContext {
+  editorContext?: EditorContextReader;
   /** Lazily connect to the local engine. Throws EngineUnavailableError with a
    *  clean, actionable message when the engine is not running. */
   engine(): Promise<EngineApiClient>;
@@ -352,6 +354,9 @@ export class EngineUnavailableError extends CodedToolError {
 export function createDefaultDispatchContext(): ToolDispatchContext {
   let cached: EngineApiClient | null = null;
   return {
+    editorContext: async args => cached ? undefined : readEditorProjectContext(
+      { cwd: process.cwd(), ...engineSelectionFromEnv() }, args,
+    ),
     async engine() {
       if (cached) return cached;
       try {
@@ -1447,13 +1452,13 @@ export const TOOL_DISPATCH: readonly ToolDispatchEntry[] = [
     // the boot drift notice is an MCP-surface extra and is null here.
     buildAgentPlaybook()
   ),
-  entry("summer_get_project_context", "Engine health, project/scene state, template pin, memory summary, and session rebind", true, async (args, ctx) => {
+  entry("summer_get_project_context", "Read the selected project and scene in Summer Editor or the legacy engine", true, async (args, ctx) => {
     // Validate before connecting, as the MCP SDK does — a bad argument is a
     // bad argument even with no engine running.
     const parsed = parseToolArgs(projectContextInputSchema, args, "get-project-context");
-    // ONE builder for both faces (core/capabilities/project-context.ts) so the
-    // payload is byte-identical; the boot drift notice is an MCP-surface extra
-    // and is null here.
+    const editor = await ctx.editorContext?.(parsed);
+    if (editor?.error) throw new ToolResultError(editor, editor.error);
+    if (editor) return editor;
     return buildProjectContext(await ctx.engine(), parsed);
   }),
   entry("summer_open", "Open a summerengine.com page or an editor surface by intent name, or print the URL/op", false, async (args, ctx) => {

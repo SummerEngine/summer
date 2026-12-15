@@ -47,7 +47,7 @@ export const ENGINE_OPS: Readonly<Record<string, EngineOpDef>> = {
   "engine.get_project_context": {
     title: "Read the project context",
     summary:
-      "Bind this session to the project open in Summer Engine and read it: project, current and main scene, engine health, project memory and warnings. Call it first in every chat; the scene tree and settings come on request (include). Next: engine.get_scene_tree.",
+      "Read the selected project and scene first. For Summer Editor, follow the returned guidance to use editor_help and editor_exec. On the legacy engine this binds the session and can include the scene tree and settings.",
     effect: "read",
     example: { input: {}, note: "First call of a chat." },
   },

@@ -4,6 +4,8 @@ All notable changes to summer-engine will be documented here. Following [Keep a 
 
 ## [Unreleased]
 
+- Standalone project context and `summer doctor` now recognize a running Summer Editor even when the legacy engine API is offline. A missing or ambiguous project selection returns guidance for choosing the correct project.
+
 ## [4.10.0] - 2026-12-10
 
 - External MCP sessions can generate assets with the editor closed and use `editor_help` and `editor_exec` when Summer is open. A session pinned to a project sends edits to that project.

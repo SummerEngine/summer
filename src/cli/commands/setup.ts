@@ -271,7 +271,7 @@ async function setupAgent(agentArg: string | undefined, opts: SetupCommandOption
   const projectStep = await runStep(json, "project_files_failed", () => setupProjectInstructions(opts));
   const projectFiles = projectStep.value;
 
-  const doctor = await runDoctor({ quiet: true });
+  const doctor = await runDoctor({ quiet: true, profile: config?.profile ?? profile });
   const shadow = opts.print ? null : staleSummerOnPath();
 
   if (json) {

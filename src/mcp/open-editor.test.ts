@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -7,21 +7,32 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { configureMcpEngineSelection, createMcpServer } from "./server.js";
 import { resolveToolSelection } from "./tool-surface.js";
+import { dispatchTool } from "../core/capabilities/tool-dispatch.js";
 import { setSummerDirForTests } from "../core/store.js";
 
 let dir: string;
 const cleanup: Array<() => Promise<void>> = [];
 beforeEach(async () => {
   dir = await realpath(await mkdtemp(join(tmpdir(), "standalone-editor-")));
+  for (const key of [
+    "SUMMER_ENGINE_STATE_DIR", "SUMMER_ENGINE_INSTANCE_ID", "SUMMER_ENGINE_PROJECT",
+    "SUMMER_BIN", "SUMMER_ENGINE_BINARY", "SUMMER_HEADLESS_ROUTING", "SUMMER_EDITOR_CHAT",
+    "SUMMER_MCP_HTTP_URL", "SUMMER_MCP_HTTP_TOKEN",
+  ]) vi.stubEnv(key, undefined);
+  vi.stubEnv("SUMMER_AUTO_LAUNCH", "0");
   vi.stubEnv("SUMMERD_DIR", dir);
+  vi.spyOn(process, "cwd").mockReturnValue(dir);
+  configureMcpEngineSelection({ cwd: dir });
   vi.stubEnv("SUMMER_NO_TELEMETRY", "1");
   setSummerDirForTests(join(dir, ".summer"));
   await mkdir(join(dir, "tmp"));
+  await mkdir(join(dir, ".summer", "instances"), { recursive: true });
 });
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
   configureMcpEngineSelection(undefined);
   setSummerDirForTests(null);
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   await rm(dir, { recursive: true, force: true });
 });
@@ -38,9 +49,24 @@ async function agent(profile = "engine") {
   return client;
 }
 
-async function openEditor() {
+function project(id: string, path: string, active = false) {
+  return {
+    project_id: id, project_path: path, project_name: `Game ${id}`,
+    active_scene: `res://${id}.tscn`, is_active: active, is_running: true,
+  };
+}
+
+async function openEditor(list = JSON.stringify({ active_project_id: "chosen", projects: [project("chosen", dir, true)] })) {
   let changes = 0;
   const server = createServer(async (req, res) => {
+    // The legacy instance shares the fixture port, with a distinct project identity.
+    if (req.url?.startsWith("/api/")) {
+      const data = req.url.startsWith("/api/health")
+        ? { ok: true, engine: "summer", version: "0.5.42", instanceId: "legacy", projectIdHash: "legacy-hash" }
+        : { ok: true, data: { projectName: "Legacy Game", projectPath: join(dir, "tmp") } };
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(data));
+      return;
+    }
     if (req.headers.authorization !== "Bearer test-only") { res.writeHead(401).end(); return; }
     if (req.method !== "POST") { res.writeHead(405).end(); return; }
     const chunks = [];
@@ -52,7 +78,7 @@ async function openEditor() {
     if (method === "initialize") {
       result = { protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "summer-editor", version: "1" } };
     } else if (params.arguments.op === "project.list") {
-      result = { content: [{ type: "text", text: JSON.stringify({ projects: [{ project_id: "chosen", project_path: dir }] }) }] };
+      result = { content: [{ type: "text", text: list }] };
     } else if (params.arguments.op === "lost-result") {
       changes++;
       req.socket.destroy();
@@ -67,7 +93,9 @@ async function openEditor() {
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Missing test port");
   await writeFile(join(dir, "tmp", "mcp-http-bridge.json"), JSON.stringify({ base_url: "http://127.0.0.1:" + address.port + "/mcp", token: "test-only" }));
-  return { changes: () => changes };
+  // Even if discovery falls back to api-port it can only reach this disposable fixture.
+  await writeFile(join(dir, ".summer", "api-port"), String(address.port));
+  return { changes: () => changes, port: address.port };
 }
 
 it("keeps cloud generation available while an editor opens and disconnects in the same agent session", async () => {
@@ -101,4 +129,105 @@ it("keeps the assets-only tool list free of editor calls", async () => {
   const names = (await client.listTools()).tools.map(t => t.name);
   expect(names).not.toContain("editor_help");
   expect(names).not.toContain("editor_exec");
+});
+
+async function context(client: Client, viaCall = false, input: Record<string, unknown> = {}) {
+  const reply = await client.callTool(viaCall
+    ? { name: "summer_call", arguments: { op: "engine.get_project_context", input } }
+    : { name: "summer_get_project_context", arguments: input });
+  const [first] = reply.content as { type: string; text: string }[];
+  expect(first.type).toBe("text");
+  return JSON.parse(first.text);
+}
+
+it.each(["summer_get_project_context", "summer_call", "CLI dispatch"])(
+  "%s selects the active Editor project even when it is listed second",
+  async (entry) => {
+    const client = await agent();
+    await openEditor(JSON.stringify({
+      active_project_id: "chosen",
+      projects: [project("other", join(dir, "tmp")), project("chosen", dir, true)],
+    }));
+    async function read(input: Record<string, unknown> = {}) {
+      if (entry === "CLI dispatch") return dispatchTool("get-project-context", input);
+      const reply = await context(client, entry === "summer_call", input);
+      expect(reply.ok).toBe(true);
+      return reply.result;
+    }
+    const expected = {
+      source: "summer-editor", projectId: "chosen", projectPath: dir, projectName: "Game chosen",
+      currentScene: "res://chosen.tscn", guidance: expect.stringMatching(/\S/),
+    };
+    expect(await read()).toMatchObject(expected);
+    const include = ["settings", "scene_tree", "capabilities"];
+    expect(await read({ include })).toMatchObject({ ...expected, omitted: expect.arrayContaining(include) });
+  },
+);
+
+it("matches a pinned non-active folder by real path and never substitutes the active project", async () => {
+  const client = await agent();
+  const pinned = join(dir, "tmp");
+  const alias = join(dir, "alias");
+  await symlink(pinned, alias, "junction");
+  await openEditor(JSON.stringify({
+    active_project_id: "active",
+    projects: [project("active", dir, true), project("pinned", pinned)],
+  }));
+  configureMcpEngineSelection({ projectPath: alias });
+  vi.stubEnv("SUMMER_ENGINE_PROJECT", alias);
+  const expected = { source: "summer-editor", projectId: "pinned", projectPath: pinned };
+  expect(await context(client)).toMatchObject({ ok: true, result: expected });
+  expect(await dispatchTool("get-project-context", {})).toMatchObject(expected);
+
+  const unlisted = join(dir, "unlisted");
+  await mkdir(unlisted);
+  configureMcpEngineSelection({ projectPath: unlisted });
+  vi.stubEnv("SUMMER_ENGINE_PROJECT", unlisted);
+  expect(await context(client, true)).toMatchObject({ ok: false, error: { code: "not_found" } });
+  await expect(dispatchTool("get-project-context", {})).rejects.toMatchObject({ result: { code: "not_found" } });
+});
+
+it("refuses ambiguous folder pins on both context reads and editor operations", async () => {
+  const client = await agent();
+  const editor = await openEditor(JSON.stringify({
+    active_project_id: "active",
+    projects: [project("active", dir, true), project("duplicate", dir)],
+  }));
+  configureMcpEngineSelection({ projectPath: dir });
+  vi.stubEnv("SUMMER_ENGINE_PROJECT", dir);
+  expect(await context(client)).toMatchObject({ ok: false, error: { code: "not_found" } });
+  await expect(dispatchTool("get-project-context", {})).rejects.toMatchObject({ result: { code: "not_found" } });
+  const edit = await client.callTool({ name: "editor_exec", arguments: { op: "lost-result" } });
+  expect(edit.isError).toBe(true);
+  expect(editor.changes()).toBe(0);
+});
+
+it.each([
+  ["no active project", "", "not_found"],
+  ["missing active ID", "missing", "not_found"],
+  ["ambiguous active ID", "duplicate", "not_found"],
+  ["truncated project list", "truncated", "unavailable"],
+])("rejects %s instead of taking the first project", async (_, active, code) => {
+  const client = await agent();
+  const projects = [project("first", dir), project("duplicate", join(dir, "tmp"), active === "duplicate")];
+  if (active === "duplicate") projects.push(project("duplicate", dir, true));
+  await openEditor(active === "truncated" ? '{"projects":[\n--- TRUNCATED' : JSON.stringify({ active_project_id: active, projects }));
+  for (const viaCall of [false, true]) {
+    expect(await context(client, viaCall)).toMatchObject({ ok: false, error: { code } });
+  }
+  await expect(dispatchTool("get-project-context", {})).rejects.toMatchObject({ result: { code } });
+});
+
+it("keeps an explicit legacy instance bound even while native Summer Editor is open", async () => {
+  const client = await agent();
+  const { port } = await openEditor();
+  await writeFile(join(dir, ".summer", "instances", "legacy.json"), JSON.stringify({
+    schemaVersion: 1, instanceId: "legacy", pid: process.pid, port, token: "legacy-only",
+    projectIdHash: "legacy-hash", resourceRoot: join(dir, "tmp"), heartbeatAt: Date.now() / 1000,
+  }));
+  configureMcpEngineSelection({ instanceId: "legacy" });
+  vi.stubEnv("SUMMER_ENGINE_INSTANCE_ID", "legacy");
+  const expected = { projectName: "Legacy Game", boundProjectIdHash: "legacy-hash" };
+  expect(await context(client)).toMatchObject({ ok: true, result: expected });
+  expect(await dispatchTool("get-project-context", {})).toMatchObject(expected);
 });

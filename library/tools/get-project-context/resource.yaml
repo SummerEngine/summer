@@ -1,7 +1,7 @@
 id: tool/get-project-context
 kind: tool
 version: 2.0.0
-summary: "Bind to the open project and return a compact context (project, current and main scene, health summary, template pin, memory, warnings); tree on request."
+summary: "Read the selected project and current scene in Summer Editor. On the legacy engine, bind to the project and read its health, memory and optional scene tree."
 use_when:
   - first call in every fresh session, to avoid guessing scene filenames
   - deliberately rebinding after the engine switched projects

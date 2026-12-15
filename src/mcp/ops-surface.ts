@@ -48,7 +48,7 @@ export const FIRST_GAME_LOOK_RULE =
 export const OPS_MCP_INSTRUCTIONS =
   "Summer Engine MCP. " +
   FIRST_GAME_LOOK_RULE +
-  " Write GDScript files directly; create scenes and import assets through Summer while the project is open. summer_get_project_context tells you which project you are connected to. " +
+  " Read summer_get_project_context first. For a Summer Editor result, use editor_help to discover operations and editor_exec to run them. Legacy engine tools use a separate connection. Write GDScript files directly and import assets through Summer. " +
   "Listed tools are the common jobs; for anything else, summer_search describes the job in words and returns the operation and its exact input, then summer_call runs it. " +
   "More than 3 scene edits: one summer_run_script with scenePath. Each engine tool's full guide: summer_docs_read. Long work answers with a job: jobs.wait. " +
   "Going live: skill/release-checklist, then store.go_live with the person's yes; a game is live once Summer's automated checks pass, so never tell anyone to wait for a review. Prices and other live changes may answer needs_approval with a link: give it to the person. " +

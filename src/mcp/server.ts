@@ -1,3 +1,4 @@
+import { readEditorProjectContext } from "../core/open-editor.js";
 import { registerOpenEditorTools } from "./open-editor.js";
 import { McpServer, type RegisteredTool, type ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolRequestSchema, ListToolsRequestSchema, type Tool, type ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
@@ -505,6 +506,7 @@ export function createMcpServer(
   // playbook and task plan, so nothing points the agent at a tool it lacks.
   const engine = !selection.toolsets || selection.toolsets.has("engine");
   const editorChat = isEditorChat();
+  const standaloneEditor = surface === "v4" && engine && !editorChat;
   const instructions =
     surface === "v4"
       ? engine ? OPS_MCP_INSTRUCTIONS : OPS_MCP_ASSETS_INSTRUCTIONS
@@ -531,7 +533,13 @@ export function createMcpServer(
   registerVisualTools(server);
   registerSeeingTools(server);
   registerAuditTools(server);
-  registerProjectTools(server, { engine });
+  registerProjectTools(server, {
+    engine,
+    // A session already bound to a legacy client keeps its project.
+    editorContext: standaloneEditor
+      ? async (args, signal) => cachedClient ? undefined : readEditorProjectContext(currentMcpEngineSelection(), args, signal)
+      : undefined,
+  });
   registerLocalProjectTools(server);
   registerFileTools(server);
   registerAssetTools(server);
@@ -587,7 +595,7 @@ export function createMcpServer(
     // Studio page ops go to the running app's own Studio tab when it offers them (no engine launch).
     const studio = (op: string, input: Record<string, unknown>) => runInAppStudio(op, input, () => getClient({ launch: false }));
     applyOpsSurface(server, { engine, cloud: options.cloud ?? NO_CLOUD, legacy: options.legacy === true, files, studio });
-    if (engine && !editorChat) registerOpenEditorTools(server, currentMcpEngineSelection);
+    if (standaloneEditor) registerOpenEditorTools(server, currentMcpEngineSelection);
   }
   if (editorChat) gateEditorChat(server);
 

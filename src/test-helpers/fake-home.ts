@@ -21,6 +21,9 @@ process.env.HOMEDRIVE = "";
 process.env.HOMEPATH = fakeHome;
 // Agent config locations that would otherwise point outside the fake home.
 process.env.APPDATA = join(fakeHome, "AppData", "Roaming");
+process.env.LOCALAPPDATA = join(fakeHome, "AppData", "Local");
+delete process.env.SUMMERD_DIR;
+delete process.env.XDG_DATA_HOME;
 for (const name of ["CODEX_HOME", "XDG_CONFIG_HOME", "SUMMER_CODEX_RULES_FILE", "SUMMER_CLAUDE_SETTINGS_FILE"]) delete process.env[name];
 // The MCP opens the session's project in Summer Engine when no editor runs
 // (core/engine-self-start.ts); /Applications/Summer.app is not under HOME, so

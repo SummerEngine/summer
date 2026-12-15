@@ -4,6 +4,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { getAuthToken, getUserInfo } from "../auth.js";
 import { ENGINE_BIN_ENV, ENGINE_BINARY_ENV, findEngineBinary } from "../engine-install.js";
 import { checkEngineHealth, getApiPort, getApiToken } from "../engine.js";
+import { prefersLegacyEngine, probeOpenEditor } from "../open-editor.js";
 import { isVersionAtLeast } from "../launch-posture.js";
 import { EXPORT_MIN_ENGINE_VERSION, installedEngineVersion } from "./export-engine-version.js";
 import { brandLine, c, pad, sym, tildeify } from "../format.js";
@@ -24,7 +25,7 @@ import {
 } from "../../installer/version-check.js";
 
 import { TOOLKIT_VERSION as version } from "../version.js";
-import { resolveSurface, type SurfaceVersion } from "../tool-profiles.js";
+import { resolveSurface, type Profile, type SurfaceVersion } from "../tool-profiles.js";
 const MIN_EXPECTED_MCP_TOOLS = 50;
 /** Per surface: the spawned `summer mcp` reads SUMMER_SURFACE from this process's env. */
 const REQUIRED_MCP_TOOLS: Record<SurfaceVersion, string[]> = {
@@ -62,6 +63,8 @@ interface DoctorEngine {
 interface DoctorOptions {
   /** The editor the report already connected to. Null means it was unreachable. */
   reportEngine?: DoctorEngine | null;
+  /** The agent entry being configured by setup may use a narrower profile. */
+  profile?: Profile;
   json?: boolean;
   quiet?: boolean;
 }
@@ -82,13 +85,10 @@ export async function runDoctor(options: DoctorOptions = {}): Promise<DoctorResu
 
   checks.push(await checkLogin());
   checks.push(await checkStoreSignIn());
-  checks.push(checkEngineInstall());
-  checks.push(options.reportEngine === undefined
-    ? await checkLocalApi()
-    : describeLocalApi(options.reportEngine));
-  checks.push(await checkProjectMemory(options.reportEngine));
-  checks.push(await checkMcpBoot());
-  checks.push(await checkMcpToolsList());
+  const boot = await checkMcpBoot();
+  const tools = await checkMcpToolsList();
+  checks.push(...await checkEditorConnection(tools.details?.editorTools === true, options));
+  checks.push(boot, tools);
 
   const result = summarizeChecks(checks);
 
@@ -225,6 +225,29 @@ export async function checkStoreSignIn(
   };
 }
 
+/** A debug report owns its target, including an explicitly unreachable one. */
+export async function checkEditorConnection(editorTools: boolean, options: DoctorOptions): Promise<DoctorCheck[]> {
+  const useEditor = options.reportEngine === undefined && editorTools && options.profile !== "assets"
+    && resolveSurface(undefined) === "v4" && !prefersLegacyEngine();
+  const editor = useEditor ? await probeOpenEditor() : undefined;
+  if (editor) {
+    return [
+      { id: "engine-install", label: "Summer Editor", status: "ok", message: "running" },
+      {
+        id: "local-api",
+        label: "Local API",
+        status: "ok",
+        message: `Summer Editor MCP on :${editor.port} (use editor_help and editor_exec)`,
+        details: { port: editor.port },
+      },
+      { id: "project-memory", label: "Project Memory", status: "ok", message: "not checked over the editor connection" },
+    ];
+  }
+  const api = options.reportEngine === undefined ? await checkLocalApi() : describeLocalApi(options.reportEngine);
+  const projectPath = api.details?.projectPath;
+  return [checkEngineInstall(), api, checkProjectMemory(typeof projectPath === "string" ? projectPath : undefined)];
+}
+
 export function checkEngineInstall(readVersion: (binary: string) => string | null = installedEngineVersion): DoctorCheck {
   const binary = findEngineBinary();
   if (binary) {
@@ -301,11 +324,7 @@ function describeLocalApi(engine: DoctorEngine | null): DoctorCheck {
   };
 }
 
-async function checkProjectMemory(reportEngine?: DoctorEngine | null): Promise<DoctorCheck> {
-  const projectPath = reportEngine === undefined
-    ? (await checkEngineHealth(await getApiPort()))?.project_path
-    : reportEngine?.projectPath;
-
+function checkProjectMemory(projectPath?: string): DoctorCheck {
   if (!projectPath) {
     return {
       id: "project-memory",
@@ -488,6 +507,7 @@ async function checkMcpToolsList(): Promise<DoctorCheck> {
     const details = {
       ...resolved,
       toolCount: toolNames.length,
+      editorTools: toolNames.includes("editor_help") && toolNames.includes("editor_exec"),
       requiredTools,
       missing,
       server: client.getServerVersion(),

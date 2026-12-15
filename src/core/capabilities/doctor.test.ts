@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { saveAuthToken, saveUserInfo } from "../auth.js";
 import { PACKAGE_ROOT } from "../package-root.js";
 import { setSummerDirForTests } from "../store.js";
-import { checkEngineInstall, checkLogin, checkNodeVersion, describeProjectMemory, MIN_NODE_MAJOR } from "./doctor.js";
+import { probeOpenEditor } from "../open-editor.js";
+import { checkEditorConnection, checkEngineInstall, checkLogin, checkNodeVersion, describeProjectMemory, MIN_NODE_MAJOR } from "./doctor.js";
 import type { DoctorCheck } from "./doctor.js";
 import type { ProjectMemorySummary } from "../../project-memory/project-memory.js";
 
@@ -14,6 +15,11 @@ vi.mock("../engine-install.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../engine-install.js")>();
   return { ...actual, findEngineBinary: vi.fn(() => null) };
 });
+
+vi.mock("../open-editor.js", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../open-editor.js")>(),
+  probeOpenEditor: vi.fn(),
+}));
 
 import { ENGINE_BINARY_ENV, findEngineBinary } from "../engine-install.js";
 
@@ -155,6 +161,62 @@ describe("doctor engine check", () => {
     expect(check.message).toContain("summer install");
     expect(check.message).toContain(ENGINE_BINARY_ENV);
     expect(ENGINE_BINARY_ENV).toBe("SUMMER_ENGINE_BINARY");
+  });
+});
+
+describe("doctor editor connection", () => {
+  beforeEach(() => {
+    for (const key of ["SUMMER_SURFACE", "SUMMER_ENGINE_INSTANCE_ID", "SUMMER_ENGINE_STATE_DIR", "SUMMER_BIN", "SUMMER_ENGINE_BINARY", "SUMMER_HEADLESS_ROUTING"]) {
+      vi.stubEnv(key, undefined);
+    }
+    findEngineBinaryMock.mockReturnValue(null);
+    vi.mocked(probeOpenEditor).mockResolvedValue({ port: 42371 });
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("reports the live editor port without assuming a legacy install, version or open project", async () => {
+    const checks = await checkEditorConnection(true, {});
+    expect(checks.find(c => c.id === "engine-install")).toMatchObject({ status: "ok", label: "Summer Editor" });
+    const api = checks.find(c => c.id === "local-api");
+    expect(api?.status).toBe("ok");
+    expect(api?.details).toEqual({ port: 42371 });
+    expect(api?.message).toContain("42371");
+    expect(api?.message).toContain("editor_help");
+    expect(api?.message).toContain("editor_exec");
+    expect(checks.find(c => c.id === "project-memory")?.message).not.toContain("no project open");
+  });
+
+  it("preserves the debug report's own connection even when an unrelated editor is available", async () => {
+    const reportEngine = { port: 48201, version: "0.8.8", projectPath: join(homedir(), "example") };
+    const checks = await checkEditorConnection(true, { reportEngine });
+    expect(checks.find(c => c.id === "local-api")?.details).toEqual(reportEngine);
+    expect(checks.find(c => c.id === "project-memory")?.details?.projectPath).toBe(reportEngine.projectPath);
+    const offline = await checkEditorConnection(true, { reportEngine: null });
+    expect(offline.find(c => c.id === "local-api")?.status).toBe("warning");
+  });
+
+  it.each([
+    ["SUMMER_SURFACE", "v3"],
+    ["SUMMER_ENGINE_INSTANCE_ID", "pinned"],
+    ["SUMMER_ENGINE_STATE_DIR", join(homedir(), "legacy")],
+    ["SUMMER_BIN", "custom-engine"],
+    ["SUMMER_ENGINE_BINARY", "custom-engine"],
+    ["SUMMER_HEADLESS_ROUTING", "1"],
+  ])("honors the legacy selection in %s", async (key, value) => {
+    vi.stubEnv(key, value);
+    const checks = await checkEditorConnection(true, {});
+    expect(checks.find(c => c.id === "local-api")?.status).toBe("warning");
+  });
+
+  it("never advertises unavailable editor tools or an unreachable bridge", async () => {
+    const restricted = await checkEditorConnection(false, {});
+    const assets = await checkEditorConnection(true, { profile: "assets" });
+    vi.mocked(probeOpenEditor).mockResolvedValue(undefined);
+    const disconnected = await checkEditorConnection(true, {});
+    for (const checks of [restricted, assets, disconnected]) {
+      expect(checks.find(c => c.id === "local-api")?.status).toBe("warning");
+    }
   });
 });
 

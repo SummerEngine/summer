@@ -15,6 +15,7 @@ import {
 } from "../../core/capabilities/project-context.js";
 import { getCachedBootDriftNotice } from "../boot-notice.js";
 import { appendMcpLogEvent } from "../../core/mcp-log.js";
+import type { EditorContextReader } from "../../core/open-editor.js";
 import { withEngine } from "./with-engine.js";
 import { bindInputAction } from "../../core/capabilities/input-map.js";
 import { importUrls } from "../../core/capabilities/video-ogv.js";
@@ -73,6 +74,7 @@ export function renderAgentPlaybook(options: ProjectToolsOptions = {}): string {
  *  turns the playbook and the task plan into their no-engine versions. */
 export interface ProjectToolsOptions {
   engine?: boolean;
+  editorContext?: EditorContextReader;
 }
 
 /**
@@ -178,7 +180,14 @@ ladder, honesty rules, anti-patterns, and recovery steps.`,
 
   server.tool(
     "summer_get_project_context",
-    `Get essential project context before editing. The default payload is COMPACT (a few KB):
+    `Check which project is selected before editing.
+
+In standalone v4, a running Summer Editor returns source "summer-editor", projectId,
+projectName, projectPath and currentScene. Use editor_help to discover its operations
+and editor_exec to run them. Requested legacy blocks appear in omitted. This read
+does not bind legacy engine tools.
+
+On the legacy engine this binds the session and returns a compact summary including
 - project name and project path, current scene path, main scene path
 - sceneSummary: the open scene's root node and node count (not its tree)
 - health: the engine's scalar status fields plus capability COUNTS
@@ -190,9 +199,7 @@ ladder, honesty rules, anti-patterns, and recovery steps.`,
   rebindError, summerUpdateNotice
 - omitted: how to ask for each heavy block that was left out
 
-Use this first in every fresh chat to avoid guessing scene filenames or editing the wrong scene. It also binds the session to the open project.
-
-Heavy blocks are opt-in with include: 'scene_tree' (the open scene's tree, up
+Legacy heavy blocks are opt-in with include: 'scene_tree' (the open scene's tree, up
 to 200 nodes; for one subtree prefer summer_world_snapshot path_prefix),
 'capabilities' (the engine's full op lists), 'settings' (project settings in
 project.data.entries, trimmed to the curated default groups: application/,
@@ -202,8 +209,15 @@ settingsTruncated / totalSettings / settingsPrefixesIncluded /
 settingsPrefixesExcluded). settingsPrefixes (e.g. ["audio/", "layer_names/"])
 or settingsPrefix read other settings groups and imply 'settings'.`,
     projectContextInputShape,
-    async (args) =>
-      withEngine(async (client) =>
+    async (args, extra) => {
+      const editor = await options.editorContext?.(args, extra.signal);
+      if (editor) {
+        return {
+          ...("error" in editor ? { isError: true } : {}),
+          content: [{ type: "text" as const, text: JSON.stringify(editor) }],
+        };
+      }
+      return withEngine(async (client) =>
         // ONE builder for both faces (core/capabilities/project-context.ts);
         // the MCP surface contributes the boot drift notice it owns and logs
         // a capability skew once per process.
@@ -211,7 +225,8 @@ or settingsPrefix read other settings groups and imply 'settings'.`,
           summerUpdateNotice: getCachedBootDriftNotice()?.text ?? null,
           onCapabilitySkew: logCapabilitySkewOnce,
         })
-      )
+      );
+    }
   );
 
   server.tool(

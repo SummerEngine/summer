@@ -58,7 +58,7 @@
 
 For Codex, run `npx -y summer-engine@latest setup codex --yes`. The standalone MCP starts without the desktop app. Sign in with `npx -y summer-engine@latest login` to use cloud generation and the asset library.
 
-In the next npm release, open Summer Editor during that same Codex session. Use `editor_help` to find a native operation and `editor_exec` to run it. Closing the editor leaves cloud generation available. The assets-only profile keeps its cloud-only tool list.
+Open Summer Editor during that same Codex session. Call `summer_get_project_context` to check the selected project and current scene. When the result says `source: "summer-editor"`, use `editor_help` to find a native operation and `editor_exec` to run it. To target one project, start `summer mcp --project <folder>`. If that folder is missing from the editor’s project list, the call stops without switching projects. Closing the editor leaves cloud generation available. The assets-only profile keeps its cloud-only tool list.
 
 With Summer installed, your agent can:
 

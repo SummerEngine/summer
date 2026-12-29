@@ -4,8 +4,13 @@ All notable changes to summer-engine will be documented here. Following [Keep a 
 
 ## [Unreleased]
 
-- Agents can page through your Summer Games, check hosted multiplayer and World status, trace a stalled join by ticket ID, and read filtered server events. The new `multiplayer-diagnostics` skill explains how to find the first failure while preserving saved progress.
+## [4.11.0] - 2026-12-29
 
+**Find out why a player could not join your hosted game**
+
+Sign in to the Summer CLI and run `summer games list`. Use `summer multiplayer status --game-id <gameId>` to find recent tickets. Then run `summer multiplayer diagnose-join --game-id <gameId> --ticket-id <ticketId>` to see the first recorded failure, even if the player never received a World ID.
+
+- The `multiplayer-diagnostics` skill guides agents through World status, checkpoint metadata and filtered server events. These checks require access to the game and leave saved progress untouched.
 - Standalone project context and `summer doctor` now recognize a running Summer Editor even when the legacy engine API is offline. A missing or ambiguous project selection returns guidance for choosing the correct project.
 
 ## [4.10.0] - 2026-12-10

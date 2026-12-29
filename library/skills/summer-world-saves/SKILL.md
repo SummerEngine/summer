@@ -1,6 +1,6 @@
 ---
 name: summer-world-saves
-description: "Keep a persistent Summer World between restarts: checkpoint saves, restore before join, the final save."
+description: "Keep a Summer World across restarts with checkpoints, restore and a final save."
 license: MIT
 compatibility: [Cursor, Claude Code, Windsurf, Codex]
 category: multiplayer-and-networking
@@ -15,6 +15,10 @@ paths: ["**/*.gd", "world.json", "summer.build.json"]
 > - Verified in Local Play: restore of a new World, commit and receipt.
 > - **Not** verified: restoring after a real restart. Local Play keeps saves in memory only, so only hosted play proves it.
 > - Persistent Worlds need hosting support for your game. Check that it is available before you promise it to players.
+
+If a hosted World fails to wake, use `multiplayer-diagnostics` to compare
+the first server error with the checkpoint and restore evidence before
+making any change.
 
 ## Overview
 

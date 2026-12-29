@@ -1,6 +1,6 @@
 ---
 name: multiplayer-testing
-description: "Test a Summer multiplayer game with Local Play: several players, bad network, bots, a passing run."
+description: "Test Summer multiplayer in Local Play with several players, bad networks and bots."
 license: MIT
 compatibility: [Cursor, Claude Code, Windsurf, Codex]
 category: multiplayer-and-networking
@@ -18,6 +18,9 @@ World's authority scene headless and N clients, and each client joins through
 the game's own `Summer.client.join`. No account, server or extra tools are
 needed. It can also make the network bad on purpose, which is where
 multiplayer bugs show.
+
+When a hosted join fails, start with `multiplayer-diagnostics`. Local
+Play cannot show what happened on the hosted server during that attempt.
 
 ## 1. Start Local Play
 

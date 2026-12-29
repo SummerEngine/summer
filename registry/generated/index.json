@@ -2381,9 +2381,9 @@
     {
       "id": "skill/multiplayer",
       "kind": "skill",
-      "version": "1.0.1",
-      "content_hash": "c79704c9986a94b2f99a88066d0ddd29f7cb51cfc77168f6f4f25dd452faaf42",
-      "summary": "Start here for Summer multiplayer: how authority, clients, Worlds and Sessions fit, and what comes next.",
+      "version": "1.0.2",
+      "content_hash": "05cc4f1b08f1d426717b848a03e286bb5502b8438055ff916a7632f0d359ecea",
+      "summary": "Start here for Summer multiplayer. Understand authority, clients, Worlds and Sessions.",
       "use_when": [
         "the user wants multiplayer, co-op, PvP, online play over the internet, or to play with friends in a Summer game",
         "the user asks for peer-to-peer, a player-hosted server, host migration, join-by-IP or a lobby",
@@ -2409,6 +2409,7 @@
       },
       "related": {
         "skills": [
+          "skill/multiplayer-diagnostics",
           "skill/multiplayer-project",
           "skill/multiplayer-movement",
           "skill/multiplayer-state",
@@ -2421,6 +2422,48 @@
       },
       "status": "stable",
       "recommended": true
+    },
+    {
+      "id": "skill/multiplayer-diagnostics",
+      "kind": "skill",
+      "version": "1.0.0",
+      "content_hash": "d5075ddcbb751bf7f775ee654e0efd103c991c9c83833fcb5a9afa026d5bd10b",
+      "summary": "Diagnose hosted multiplayer joins, inspect Worlds and read server logs.",
+      "use_when": [
+        "check hosted multiplayer status, server builds, release, queues or capacity on Summer Games",
+        "stuck waking a realm, STAGE_RESERVED, world_start_timeout, kept_crashing or can't join a hosted server",
+        "trace a reservation ticket and read server logs after a failed join or restore",
+        "a persistent World worked in Local Play but rejects a checkpoint or won't wake"
+      ],
+      "facets": {
+        "lifecycle": [
+          "launch",
+          "support"
+        ],
+        "domains": [
+          "multiplayer",
+          "verification"
+        ],
+        "modalities": [
+          "project",
+          "docs"
+        ]
+      },
+      "compatibility": {
+        "engine": ">=4.6"
+      },
+      "related": {
+        "skills": [
+          "skill/multiplayer",
+          "skill/multiplayer-testing",
+          "skill/multiplayer-publish",
+          "skill/summer-matchmaking",
+          "skill/summer-world-saves",
+          "skill/release-readiness"
+        ]
+      },
+      "status": "preview",
+      "recommended": false
     },
     {
       "id": "skill/multiplayer-movement",
@@ -2509,9 +2552,9 @@
     {
       "id": "skill/multiplayer-publish",
       "kind": "skill",
-      "version": "1.0.3",
-      "content_hash": "3f63b80bc81d392c73daccacdb00cbfc71fe3d53e49ddc75cd6505af57705d13",
-      "summary": "Ship a hosted Summer multiplayer game: the bundle, server preset, pre-upload checks, a new Build.",
+      "version": "1.0.4",
+      "content_hash": "c5e8bc8ccb121684a7d5273b47a102d030a37304cfb5db0303accdd811a68584",
+      "summary": "Ship a hosted multiplayer Build with a server preset and bundle checks.",
       "use_when": [
         "publishing a hosted Summer multiplayer game online so other players can join it",
         "making the summer.games bundle of a hosted game: client.pck, server.pck and the Linux server preset",
@@ -2535,6 +2578,7 @@
       },
       "related": {
         "skills": [
+          "skill/multiplayer-diagnostics",
           "skill/multiplayer",
           "skill/multiplayer-project",
           "skill/multiplayer-testing",
@@ -2591,9 +2635,9 @@
     {
       "id": "skill/multiplayer-testing",
       "kind": "skill",
-      "version": "1.0.0",
-      "content_hash": "5289facedd564129d451c5b978a3181ffe6db6ea745f26650abc18de69e33c8d",
-      "summary": "Test a Summer multiplayer game with Local Play: several players, bad network, bots, a passing run.",
+      "version": "1.0.1",
+      "content_hash": "bc6ae52bdedecfdf605c55c15b9d959a4328f7cc6b38c94b4c029f34c1d7493b",
+      "summary": "Test Summer multiplayer in Local Play with several players, bad networks and bots.",
       "use_when": [
         "running or testing a Summer multiplayer game locally with several players (Local Play)",
         "testing multiplayer under latency, jitter or packet loss, or with bots",
@@ -2619,6 +2663,7 @@
       },
       "related": {
         "skills": [
+          "skill/multiplayer-diagnostics",
           "skill/multiplayer",
           "skill/multiplayer-project",
           "skill/multiplayer-movement",
@@ -3184,8 +3229,8 @@
     {
       "id": "skill/release-readiness",
       "kind": "skill",
-      "version": "1.0.1",
-      "content_hash": "80ae8a813ddb66268923d9623b6730610826d0601f1a71f24199b5362ef15b4f",
+      "version": "1.0.2",
+      "content_hash": "e7d3f7c1a462fde02e5d3ffee4ca3d3ba768c5a72a7c1622d9dfea144cdf2b1c",
       "summary": "Prove players can play a Summer release: server, online join, progress, files.",
       "use_when": [
         "before uploading, promoting or releasing a new version to players: is it ready to release",
@@ -3218,6 +3263,7 @@
       },
       "related": {
         "skills": [
+          "skill/multiplayer-diagnostics",
           "skill/multiplayer",
           "skill/multiplayer-publish",
           "skill/multiplayer-testing",
@@ -4427,9 +4473,9 @@
     {
       "id": "skill/summer-matchmaking",
       "kind": "skill",
-      "version": "1.0.0",
-      "content_hash": "f4bce95e8a5a694d55fe6ce7bfa10de2ee3321004ffaaa61de89b9435041a9d5",
-      "summary": "Get players into matches with Summer matchmaking: queues, teams, accept prompts, join progress and failures.",
+      "version": "1.0.1",
+      "content_hash": "00b1c8c323df0903477bda82d8b25a02cdb657e7fdb6de69cccf58154f33adde",
+      "summary": "Summer matchmaking covers queues, teams, accept prompts, join progress and failures.",
       "use_when": [
         "the user wants matchmaking, a lobby, a play button, quick play, ranked or casual modes in a multiplayer Summer game",
         "declaring queues, player counts, teams (2v2, 5v5), rated queues or a ready check in summer.build.json",
@@ -4454,6 +4500,7 @@
       },
       "related": {
         "skills": [
+          "skill/multiplayer-diagnostics",
           "skill/multiplayer",
           "skill/multiplayer-project",
           "skill/multiplayer-testing",
@@ -4670,9 +4717,9 @@
     {
       "id": "skill/summer-world-saves",
       "kind": "skill",
-      "version": "1.0.0",
-      "content_hash": "244b9827a702fb2130329976cf9efe1e7b870a562536f92e1bc3f7f7cea4ed26",
-      "summary": "Keep a persistent Summer World between restarts: checkpoint saves, restore before join, the final save.",
+      "version": "1.0.1",
+      "content_hash": "29b757e880da080ed70de8051d2e71e7f389b767dbae5e16621f8ff5ddb78b80",
+      "summary": "Keep a Summer World across restarts with checkpoints, restore and a final save.",
       "use_when": [
         "building a persistent World, shared base, farm or realm in a Summer game that must survive server restarts",
         "saving and restoring World state with commit_save, load_save, finish_restore, save_requested or finish_snapshot",
@@ -4695,6 +4742,7 @@
       },
       "related": {
         "skills": [
+          "skill/multiplayer-diagnostics",
           "skill/multiplayer",
           "skill/multiplayer-project",
           "skill/multiplayer-state",

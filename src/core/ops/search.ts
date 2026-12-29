@@ -174,6 +174,9 @@ function scoreAll(entries: readonly CatalogEntry[], query: string): number[] {
   const all = tokens(query);
   const terms = all.filter(({ raw }) => raw.length > 1 && !STOP.has(raw));
   if (!terms.length) return entries.map(() => 0);
+  // "Add multiplayer" asks how to implement a library topic. An area of
+  // the same name can inspect a hosted game without implementing it.
+  const implementing = terms.some(({ normed }) => normed === "add" || normed === "implement");
   // Rarer words weigh more: idf over the rows searched; everyday verbs count half.
   const weightOf = terms.map((term) => {
     const df = entries.filter((entry) => best(term, entry, false).score > 0).length;
@@ -186,7 +189,9 @@ function scoreAll(entries: readonly CatalogEntry[], query: string): number[] {
     let missed = false;
     terms.forEach((term, index) => {
       const hit = best(term, entry);
-      total += weightOf[index] * hit.score;
+      // A requested topic outranks an area or title (4), below a matching action (7).
+      const topic = implementing && entry.topics?.includes(term.raw);
+      total += weightOf[index] * (topic ? Math.max(5, hit.score) : hit.score);
       if (hit.strong) strong += 1;
       if (hit.score === 0) missed = true;
     });

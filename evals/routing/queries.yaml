@@ -194,6 +194,10 @@ queries:
     expected: [skill/release-readiness]
   - query: "the Summer Games phone app says the game could not start, but it works on desktop"
     expected: [skill/release-readiness]
+  - query: "a hosted join stalls at STAGE_RESERVED, can you trace the ticket and find the first server error?"
+    expected: [skill/multiplayer-diagnostics]
+  - query: "my realm won't wake since the last update, can you check the checkpoint restore and server logs?"
+    expected: [skill/multiplayer-diagnostics]
   - query: "save each player's progress between matches"
     expected: [skill/summer-player-data]
   - query: "add a leaderboard to my online game"

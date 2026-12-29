@@ -9,7 +9,7 @@
  * (src/cli/commands/ops.ts). CLI command words stay out of this list.
  */
 export const CLI_AREAS = [
-  "team", "profile", "docs", "assets", "makers", "jobs", "projects", "plans", "games", "store", "jams", "pricing",
+  "team", "profile", "docs", "assets", "makers", "jobs", "projects", "plans", "games", "multiplayer", "store", "jams", "pricing",
   "analytics", "experiments", "marketing", "content", "players", "economy", "inbox", "apps", "studio", "chats", "stories",
   "plugins", "engine", "account", "router", "board",
 ] as const;

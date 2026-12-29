@@ -163,6 +163,51 @@ describe("the Summer editor chat (SUMMER_EDITOR_CHAT=1) redirects native asset o
     }
   });
 
+  it("discovers and follows a hosted join from a game title without a local project or a known World", async () => {
+    vi.stubEnv("SUMMER_EDITOR_CHAT", "1");
+    const { client, cloud, close } = await session("v4", { profile: "engine" });
+    const gameId = "game_example";
+    const ticketId = "ticket_cancelled";
+    const worldId = "world_stopped";
+    const firstError = { timestamp: "2026-01-02T00:14:02Z", kind: "error", code: "save_rejected", source: "game", worldId };
+    const logs = { status: "ready", entries: [firstError], truncated: false };
+    const world = { worldId, state: "Terminated" };
+    const data: Record<string, unknown> = {
+      "games.list": { items: [{ gameId, name: "The Island" }] },
+      "multiplayer.status": { recentJoins: [{ ticketId, status: "Cancelled" }] },
+      "multiplayer.diagnose_join": { attempts: [{ world, logs }], firstError },
+      "multiplayer.world_status": { worlds: [world] },
+      "multiplayer.server_logs": { worldId, logs },
+    };
+    cloud.call.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+      if (name === "summer_search") return envelope({ ok: true, status: "done", result: { items: [] } });
+      const input = args.input as Record<string, unknown>;
+      if (args.op !== "games.list" && (input.gameId !== gameId ||
+        (args.op === "multiplayer.diagnose_join" && input.ticketId !== ticketId) ||
+        (args.op === "multiplayer.server_logs" && input.worldId !== worldId))) throw new Error("out of scope");
+      return envelope({ ok: true, status: "done", result: data[String(args.op)] });
+    });
+    try {
+      const run = async (query: string, input: Record<string, string>) => {
+        const search = answerOf(await client.callTool({ name: "summer_search", arguments: { query } }));
+        const hit = search.result.items[0];
+        expect(hit, query).toMatchObject({ effect: "read", approval: "none", provider: "cloud" });
+        const response = answerOf(await client.callTool({ name: "summer_call", arguments: { op: hit.name, input } }));
+        return response.result;
+      };
+      const games = await run("list my games", {});
+      const game = games.items.find((item: { name: string }) => item.name === "The Island");
+      const status = await run("hosted multiplayer status", { gameId: game.gameId });
+      const diagnosis = await run("diagnose join", { gameId, ticketId: status.recentJoins[0].ticketId });
+      expect(diagnosis.firstError.code).toBe("save_rejected");
+      const scope = { gameId, worldId: diagnosis.attempts[0].world.worldId };
+      expect((await run("world status", scope)).worlds[0].state).toBe("Terminated");
+      expect((await run("server logs", scope)).logs.entries[0]).toEqual(diagnosis.firstError);
+    } finally {
+      await close();
+    }
+  });
+
   it("outside the editor chat, summer_call forwards jobs.wait and generation, and search finds them, as before", async () => {
     const { client, cloud, close } = await session("v4");
     try {

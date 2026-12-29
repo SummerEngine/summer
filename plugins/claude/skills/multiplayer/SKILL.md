@@ -1,6 +1,6 @@
 ---
 name: multiplayer
-description: "Start here for Summer multiplayer: how authority, clients, Worlds and Sessions fit, and what comes next."
+description: "Start here for Summer multiplayer. Understand authority, clients, Worlds and Sessions."
 license: MIT
 compatibility: [Cursor, Claude Code, Windsurf, Codex]
 category: multiplayer-and-networking
@@ -15,6 +15,10 @@ Read this first, whatever the user asked for: "multiplayer", "co-op", "PvP",
 "online", "play with friends", "lobby", "peer-to-peer", "host a game",
 "netcode", "sync players". It explains the model in one page and sends you to
 the skill that builds the next piece.
+
+For a released game that hangs, crashes or fails to join, use
+`multiplayer-diagnostics` first. It finds the Game, reservation and server
+logs even if the creator never received a World ID.
 
 ## Where it runs: only through Summer Games
 

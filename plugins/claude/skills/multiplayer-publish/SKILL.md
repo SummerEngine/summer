@@ -1,6 +1,6 @@
 ---
 name: multiplayer-publish
-description: "Ship a hosted Summer multiplayer game: the bundle, server preset, pre-upload checks, a new Build."
+description: "Ship a hosted multiplayer Build with a server preset and bundle checks."
 license: MIT
 compatibility: [Cursor, Claude Code, Windsurf, Codex]
 category: multiplayer-and-networking
@@ -332,12 +332,12 @@ https://docs.summerengine.com/publishing/release-readiness.
 
 ## When online joins fail
 
-Every join ends in `world_start_timeout`, but Local Play works:
+Use `multiplayer-diagnostics` to trace the hosted ticket first. If the
+server starts the wrong scene, run step 4d. If the Game identity does
+not match, check for a fixed Game ID passed to `Summer.initialize`.
+If restore failed, follow `summer-world-saves` before changing the Build.
 
-1. The server starts the wrong scene: run step 4d.
-2. The game passes a fixed Game ID to `Summer.initialize`: pass none.
-
-Then export, upload and release a new Build, and join again. An empty game
+Verify the fix before another release. An empty game
 server log is not proof that the server hung: a release server holds back
 what the game prints until it exits when it isn't attached to a terminal.
 Use step 4d to see which scene runs.

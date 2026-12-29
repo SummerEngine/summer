@@ -1,0 +1,35 @@
+id: skill/multiplayer-diagnostics
+kind: skill
+version: 1.0.0
+summary: "Diagnose hosted multiplayer joins, inspect Worlds and read server logs."
+use_when:
+  - "check hosted multiplayer status, server builds, release, queues or capacity on Summer Games"
+  - "stuck waking a realm, STAGE_RESERVED, world_start_timeout, kept_crashing or can't join a hosted server"
+  - "trace a reservation ticket and read server logs after a failed join or restore"
+  - "a persistent World worked in Local Play but rejects a checkpoint or won't wake"
+do_not_use_when:
+  - "testing a game only in Local Play — use skill/multiplayer-testing"
+facets:
+  lifecycle:
+    - launch
+    - support
+  domains:
+    - multiplayer
+    - verification
+  modalities:
+    - project
+    - docs
+compatibility:
+  engine: ">=4.6"
+related:
+  skills:
+    - skill/multiplayer
+    - skill/multiplayer-testing
+    - skill/multiplayer-publish
+    - skill/summer-matchmaking
+    - skill/summer-world-saves
+    - skill/release-readiness
+source: official
+license: MIT
+status: preview
+recommended: false

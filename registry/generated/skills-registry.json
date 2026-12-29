@@ -745,7 +745,7 @@
     {
       "id": "skill/multiplayer",
       "name": "multiplayer",
-      "description": "Start here for Summer multiplayer: how authority, clients, Worlds and Sessions fit, and what comes next.",
+      "description": "Start here for Summer multiplayer. Understand authority, clients, Worlds and Sessions.",
       "clients": "all",
       "recommended": true,
       "status": "stable",
@@ -753,6 +753,19 @@
       "domains": [
         "multiplayer",
         "project"
+      ]
+    },
+    {
+      "id": "skill/multiplayer-diagnostics",
+      "name": "multiplayer-diagnostics",
+      "description": "Diagnose hosted multiplayer joins, inspect Worlds and read server logs.",
+      "clients": "all",
+      "recommended": false,
+      "status": "preview",
+      "path": "library/skills/multiplayer-diagnostics/",
+      "domains": [
+        "multiplayer",
+        "verification"
       ]
     },
     {
@@ -786,7 +799,7 @@
     {
       "id": "skill/multiplayer-publish",
       "name": "multiplayer-publish",
-      "description": "Ship a hosted Summer multiplayer game: the bundle, server preset, pre-upload checks, a new Build.",
+      "description": "Ship a hosted multiplayer Build with a server preset and bundle checks.",
       "clients": "all",
       "recommended": false,
       "status": "stable",
@@ -813,7 +826,7 @@
     {
       "id": "skill/multiplayer-testing",
       "name": "multiplayer-testing",
-      "description": "Test a Summer multiplayer game with Local Play: several players, bad network, bots, a passing run.",
+      "description": "Test Summer multiplayer in Local Play with several players, bad networks and bots.",
       "clients": "all",
       "recommended": false,
       "status": "stable",
@@ -1451,7 +1464,7 @@
     {
       "id": "skill/summer-matchmaking",
       "name": "summer-matchmaking",
-      "description": "Get players into matches with Summer matchmaking: queues, teams, accept prompts, join progress and failures.",
+      "description": "Summer matchmaking covers queues, teams, accept prompts, join progress and failures.",
       "clients": "all",
       "recommended": false,
       "status": "preview",
@@ -1530,7 +1543,7 @@
     {
       "id": "skill/summer-world-saves",
       "name": "summer-world-saves",
-      "description": "Keep a persistent Summer World between restarts: checkpoint saves, restore before join, the final save.",
+      "description": "Keep a Summer World across restarts with checkpoints, restore and a final save.",
       "clients": "all",
       "recommended": false,
       "status": "preview",

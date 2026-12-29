@@ -133,16 +133,21 @@ describe("profiles and toolsets", () => {
   });
 
   it("engine profile keeps every engine tool registered at start and leaves room for hosted store tools", async () => {
-    const tools = await listTools(resolveToolSelection({ profile: "engine" }, {}));
+    const profile = resolveToolSelection({ profile: "engine" }, {});
+    const tools = await listTools(profile);
     const names = new Set(tools.map((tool) => tool.name));
     for (const name of ["summer_get_project_context", "summer_set_prop", "summer_run_script", "summer_screenshot", "summer_play", "summer_generate_image", "summer_export_game", "summer_publish_build", "summer_search_library"]) {
       expect(names.has(name), name).toBe(true);
     }
     expect([...names].some((name) => name.startsWith("summer_app_"))).toBe(false);
     expect(names.has("summer_ui_activate")).toBe(false);
-    // Hosted store, account and asset tools mount on top: 25 in this profile's
-    // toolsets, less the two status tools summer_go_live supersedes here.
-    expect(tools.length).toBeLessThanOrEqual(PROFILE_TOOL_LIMIT - 23);
+    // Reserve the 23 existing hosted store, account and asset slots.
+    // All four new reads also work through summer_call in this profile.
+    const diagnostics = ["summer_get_multiplayer_status", "summer_diagnose_join", "summer_get_server_logs", "summer_get_world_status"];
+    const cloud = resolveToolSelection({ toolsets: "cloud" }, {});
+    for (const name of diagnostics) expect(selectionIncludes(cloud, name, false), name).toBe(true);
+    const mounted = diagnostics.filter((name) => selectionIncludes(profile, name, false));
+    expect(tools.length + 23 + mounted.length).toBeLessThanOrEqual(PROFILE_TOOL_LIMIT);
   });
 
   it("assets profile has no tool that needs a running engine", async () => {

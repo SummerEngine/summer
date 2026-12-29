@@ -2,7 +2,7 @@ import { defaultHostedConnectDependencies, hostedConnectFailure, HostedUnreachab
 import { OAuthError, resolveMcpResourceUrl } from "../oauth.js";
 import { localEntries, localInputSchema, type CatalogEntry } from "./catalog.js";
 import { errorAnswer, isLocalOp, resolveOpName, type Answer, type ErrorCode } from "./contract.js";
-import { shippedCloudEntries, shippedWireForm } from "./public-catalog.js";
+import { publicCatalog, shippedCloudEntries, shippedWireForm } from "./public-catalog.js";
 import { withOutField } from "./save-files.js";
 import { searchEntries } from "./search.js";
 import { isEditorChat, isEditorChatBlockedOp } from "../editor-chat.js";
@@ -66,6 +66,8 @@ const READ_ACTIONS = new Set(["list", "get", "search", "describe", "status", "wa
 
 /** True for operations that only read (`games.list`, `jobs.wait`, `whoami`). */
 export function isReadOp(op: string): boolean {
+  const entry = publicCatalog().operations.find((candidate) => candidate.name === op);
+  if (entry) return entry.effect === "read";
   return op === "whoami" || READ_ACTIONS.has(op.split(".")[1] ?? "");
 }
 

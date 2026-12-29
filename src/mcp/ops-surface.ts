@@ -423,10 +423,10 @@ export function applyOpsSurface(server: McpServer, options: OpsSurfaceOptions): 
 
   server.tool(
     SUMMER_SEARCH,
-    "Find any Summer operation by describing the job in plain words: engine, assets, store, pricing, analytics and the rest. Returns the best matches with their exact input schema, effect and approval. Next: summer_call with the name.",
+    "Find any Summer operation by describing the job in plain words: engine, assets, store, hosted multiplayer, pricing, analytics and the rest. Returns the best matches with their exact input schema, effect and approval. Next: summer_call with the name.",
     {
       query: z.string().min(1).max(300).describe('The job in plain words: "lower my game\'s price", "add a light to the scene".'),
-      area: z.string().regex(/^[a-z]+$/).optional().describe("Only this area: engine, assets, store, pricing, analytics..."),
+      area: z.string().regex(/^[a-z]+$/).optional().describe("Only this area: engine, assets, games, multiplayer, store, pricing, analytics..."),
       limit: z.number().int().min(1).max(20).optional().describe("Most results (default 5)."),
     },
     { title: "Find a Summer operation", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },

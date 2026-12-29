@@ -1,7 +1,7 @@
 id: skill/multiplayer-testing
 kind: skill
-version: 1.0.0
-summary: "Test a Summer multiplayer game with Local Play: several players, bad network, bots, a passing run."
+version: 1.0.1
+summary: "Test Summer multiplayer in Local Play with several players, bad networks and bots."
 use_when:
   - "running or testing a Summer multiplayer game locally with several players (Local Play)"
   - "testing multiplayer under latency, jitter or packet loss, or with bots"
@@ -21,6 +21,7 @@ compatibility:
   engine: ">=4.6"
 related:
   skills:
+    - skill/multiplayer-diagnostics
     - skill/multiplayer
     - skill/multiplayer-project
     - skill/multiplayer-movement

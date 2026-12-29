@@ -56,6 +56,28 @@ describe("summer <area> <action>", () => {
     expect(JSON.parse(d.out[0])).toMatchObject({ ok: true, result: { items: [{ gameId: "g1" }] } });
   });
 
+  it("ships help to find the ticket for a stalled hosted join before signing in", async () => {
+    expect(opsCliCommands().some((command) => command.name() === "multiplayer")).toBe(true);
+    const d = deps();
+    expect(await operationHelpFromCli("multiplayer.diagnose_join", d)).toBe(0);
+    expect(d.out[0]).toContain("summer multiplayer diagnose-join");
+    expect(d.out[0]).toMatch(/--game-id <string> +Required/);
+    expect(d.out[0]).toMatch(/--ticket-id <string> +Required/);
+    expect(d.hosted).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["status", {}],
+    ["diagnose_join", { ticketId: "ticket_example" }],
+    ["world_status", {}],
+    ["server_logs", { worldId: "world_example" }],
+  ] as const)("an interrupted multiplayer.%s read is safe to repeat", async (action, scope) => {
+    const d = deps(async () => { throw new Error("Request timed out"); });
+    const input = JSON.stringify({ gameId: "game_example", ...scope });
+    expect(await runOpFromCli("multiplayer." + action, ["--input", input, "--json"], d)).toBe(1);
+    expect(JSON.parse(d.err[0]).error).toMatchObject({ code: "unavailable", retry: "safe" });
+  });
+
   it("runs a local operation in process", async () => {
     const d = deps();
     expect(await runOpFromCli("docs.search", ["--query", "lobby"], d)).toBe(0);

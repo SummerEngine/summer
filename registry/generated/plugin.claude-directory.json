@@ -83,6 +83,7 @@
     "./skills/make-content/",
     "./skills/make-game/",
     "./skills/multiplayer/",
+    "./skills/multiplayer-diagnostics/",
     "./skills/multiplayer-movement/",
     "./skills/multiplayer-project/",
     "./skills/multiplayer-publish/",

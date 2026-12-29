@@ -1,6 +1,6 @@
 ---
 name: summer-matchmaking
-description: "Get players into matches with Summer matchmaking: queues, teams, accept prompts, join progress and failures."
+description: "Summer matchmaking covers queues, teams, accept prompts, join progress and failures."
 license: MIT
 compatibility: [Cursor, Claude Code, Windsurf, Codex]
 category: multiplayer-and-networking
@@ -201,6 +201,9 @@ func join_failure_text(result: SummerResult) -> String:
 			return ""
 	return "Couldn't join. Try again." if result.retryable else "Couldn't join: %s" % result.message
 ```
+
+For a stuck or failed hosted join, use `multiplayer-diagnostics` to
+trace the reservation before changing queue settings or timeouts.
 
 Other codes: `proposal_stale` and `proposal_already_decided` (a second
 decision), `world_waking` (a persistent World is restoring), `qos_stale`,

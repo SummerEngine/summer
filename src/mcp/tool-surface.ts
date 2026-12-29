@@ -68,6 +68,7 @@ const HOSTED_TOOLSETS: ReadonlyArray<[RegExp, Toolset]> = [
   [/^summer_grow_\w+$/, "grow"],
   [/^summer_studio_\w+$/, "studio"],
   [/^summer_app_\w+$/, "apps"],
+  [/^summer_(get_multiplayer_status|diagnose_join|get_server_logs|get_world_status)$/, "cloud"],
   [/^summer_(build_\w+|make_game|game|game_\w+|list_projects|get_project)$/, "cloud"],
 ];
 

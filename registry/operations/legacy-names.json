@@ -331,6 +331,11 @@
       "note": "confirm in Studio",
       "op": "assets.delete"
     },
+    "summer_diagnose_join": {
+      "kind": "same",
+      "note": "",
+      "op": "multiplayer.diagnose_join"
+    },
     "summer_enable_plugin": {
       "kind": "keep",
       "note": "",
@@ -471,6 +476,11 @@
       "note": "",
       "op": "engine.get_diagnostics"
     },
+    "summer_get_multiplayer_status": {
+      "kind": "same",
+      "note": "",
+      "op": "multiplayer.status"
+    },
     "summer_get_project": {
       "kind": "same",
       "note": "",
@@ -496,10 +506,20 @@
       "note": "",
       "op": "engine.get_script_errors"
     },
+    "summer_get_server_logs": {
+      "kind": "same",
+      "note": "",
+      "op": "multiplayer.server_logs"
+    },
     "summer_get_studio_workflow": {
       "kind": "same",
       "note": "",
       "op": "docs.workflows"
+    },
+    "summer_get_world_status": {
+      "kind": "same",
+      "note": "",
+      "op": "multiplayer.world_status"
     },
     "summer_go_live": {
       "kind": "same",

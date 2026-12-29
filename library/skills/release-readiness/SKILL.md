@@ -409,12 +409,11 @@ game's name, the app and the time it happened.
 
 ### Every online join fails with `world_start_timeout`, but Local Play works
 
-Most likely, in this order:
-
-1. The server pack starts the wrong scene. Run check 1.
-2. The game passes a fixed Game ID. Run check 6.
-
-After the fix, export a new `.zip`, upload it, promote it and run check 2.
+Use `multiplayer-diagnostics` to find the first failure on the hosted
+attempt. If the authority starts the wrong scene, run check 1. If the
+identity does not match, run check 6. If startup stops while restoring a
+checkpoint, check the reader against the previous writer with a synthetic
+fixture. After a verified fix and an approved release, run check 2.
 
 ### The game opens to a blank window for every player
 

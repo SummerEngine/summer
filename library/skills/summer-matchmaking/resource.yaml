@@ -1,7 +1,7 @@
 id: skill/summer-matchmaking
 kind: skill
-version: 1.0.0
-summary: "Get players into matches with Summer matchmaking: queues, teams, accept prompts, join progress and failures."
+version: 1.0.1
+summary: "Summer matchmaking covers queues, teams, accept prompts, join progress and failures."
 use_when:
   - "the user wants matchmaking, a lobby, a play button, quick play, ranked or casual modes in a multiplayer Summer game"
   - "declaring queues, player counts, teams (2v2, 5v5), rated queues or a ready check in summer.build.json"
@@ -20,6 +20,7 @@ compatibility:
   engine: ">=4.6"
 related:
   skills:
+    - skill/multiplayer-diagnostics
     - skill/multiplayer
     - skill/multiplayer-project
     - skill/multiplayer-testing

@@ -32,6 +32,7 @@ import {
   getProjectMemorySummary,
   type ProjectMemorySummary,
 } from "../../project-memory/project-memory.js";
+import { projectGameLink, type ProjectGameLink } from "../../project-memory/publish-link.js";
 import { asRecord, stringFrom, type JsonRecord } from "../util/json.js";
 
 /**
@@ -112,7 +113,7 @@ export interface ProjectContextExtras {
   onCapabilitySkew?: (warning: string) => void;
 }
 
-export interface ProjectContextPayload extends JsonRecord {
+export interface ProjectContextPayload extends JsonRecord, ProjectGameLink {
   /** Compact by default (scalar fields + a capabilities summary); the full
    *  /api/health payload with include:['capabilities']. */
   health: unknown;
@@ -408,6 +409,7 @@ export async function buildProjectContext(
     omitted,
     projectName,
     projectPath,
+    ...projectGameLink(projectPath),
     currentScene,
     mainScene,
     boundProjectIdHash,

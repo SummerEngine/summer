@@ -3110,7 +3110,7 @@
       "id": "skill/publish-your-game",
       "kind": "skill",
       "version": "1.0.1",
-      "content_hash": "96cc6631b0e46ae58d0211abed62d194956353d84a1213123f35cc4265d710d6",
+      "content_hash": "e7f81104db37f290fb6b182c9cf9424b15fad27a2ef031b1b5e4236ebaf4f186",
       "summary": "Publish a game on Summer Games over MCP: store page, art, build upload, go live.",
       "use_when": [
         "the user says 'publish my game', 'put it on summer.games', 'launch it on the store' or 'make it live'",
@@ -8497,7 +8497,7 @@
       "id": "tool/get-project-context",
       "kind": "tool",
       "version": "2.0.0",
-      "content_hash": "4160a5c7de6e086383d2548416840e13e687312e10705c4fe54907f162651155",
+      "content_hash": "b236dd88fde7d948d072e1ab149d4ec0b83832cf7a73b49b8a444dbc59d8d70c",
       "summary": "Read the selected project and current scene in Summer Editor. On the legacy engine, bind to the project and read its health, memory and optional scene tree.",
       "use_when": [
         "first call in every fresh session, to avoid guessing scene filenames",

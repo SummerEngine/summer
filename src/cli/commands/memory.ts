@@ -7,6 +7,7 @@ import {
   type ProjectMemoryFileSummary,
   type ProjectMemorySummary,
 } from "../../project-memory/project-memory.js";
+import { hasProjectFiles, projectGameLink } from "../../project-memory/publish-link.js";
 import { c, pad, tildeify } from "../../core/format.js";
 
 interface MemoryOptions {
@@ -37,6 +38,7 @@ export const memoryCommand = new Command("memory")
     }
 
     const summary = getProjectMemorySummary(resolvedProject.projectPath);
+    const link = projectGameLink(resolvedProject.projectPath);
     if (opts.json) {
       console.log(
         JSON.stringify(
@@ -44,6 +46,7 @@ export const memoryCommand = new Command("memory")
             ok: true,
             projectPath: resolvedProject.projectPath,
             source: resolvedProject.source,
+            ...link,
             memory: summary,
           },
           null,
@@ -54,6 +57,7 @@ export const memoryCommand = new Command("memory")
     }
 
     console.log(formatMemorySummary(resolvedProject.projectPath, summary));
+    if (link.linkedGame) console.log(`Verify the linked game with summer games get --game-id ${link.linkedGame.gameId}`);
   });
 
 memoryCommand
@@ -102,11 +106,11 @@ async function resolveMemoryProject(
         reason: `Project directory not found: ${projectPath}`,
       };
     }
-    if (!existsSync(join(projectPath, "project.godot"))) {
+    if (!hasProjectFiles(projectPath)) {
       return {
         projectPath: null,
         source: "option",
-        reason: `No project.godot found in ${projectPath}.`,
+        reason: `Expected project.godot or both summer.json and package.json in ${projectPath}.`,
       };
     }
     return { projectPath, source: "option" };

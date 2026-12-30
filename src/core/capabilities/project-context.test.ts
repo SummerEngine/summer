@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -140,6 +140,17 @@ describe("buildProjectContext", () => {
     expect(client.prefixes).toEqual(["audio/"]);
     expect(payload.guidance).toContain("summer_open_scene");
     expect(payload.summerUpdateNotice).toBeNull();
+  });
+
+  it("returns the legacy engine's exact local Studio game reference without requiring a template pin", async () => {
+    const project = realpathSync(makeProject());
+    mkdirSync(join(project, ".summer"));
+    writeFileSync(join(project, "project.godot"), "config_version=5\n");
+    writeFileSync(join(project, ".summer", "publish.json"), JSON.stringify({
+      schemaVersion: 1, gameId: "game_legacy", environment: "production", name: "Legacy", platforms: ["linux"],
+    }));
+    const client = fakeClient({ health: async () => ({ ok: true, project_path: project }) });
+    expect((await buildProjectContext(client, {})).linkedGame).toEqual({ gameId: "game_legacy" });
   });
 
   it("surfaces the template pin from .summer/project.json inside projectMemory", async () => {

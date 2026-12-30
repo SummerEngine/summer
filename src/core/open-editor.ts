@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { projectGameLink } from "../project-memory/publish-link.js";
 import { engineBinaryOverride } from "./engine-install.js";
 import type { ProjectContextArgs } from "./capabilities/project-context.js";
 import { ENGINE_INSTANCE_ENV, ENGINE_STATE_DIR_ENV, findProjectRoot, type EngineSelection } from "./engine.js";
@@ -155,6 +156,7 @@ export async function readEditorProjectContext(
       projectId: project.project_id,
       projectName: project.project_name || null,
       projectPath: project.project_path,
+      ...projectGameLink(project.project_path),
       currentScene: project.active_scene || null,
       ...(requested.size ? { omitted: [...requested] } : {}),
       guidance: "Use editor_help to find operations and editor_exec to run them in Summer Editor. This read does not bind legacy engine tools.",

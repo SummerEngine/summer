@@ -1,14 +1,15 @@
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { linkSync, mkdtempSync, mkdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getProjectMemorySummary } from "../../project-memory/project-memory.js";
 import {
   findProjectRoot,
   formatMemorySummary,
   formatStatusMemoryLine,
+  memoryCommand,
   resolveMemoryFilePath,
 } from "./memory.js";
 
@@ -32,6 +33,79 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
   }
   tempDirs = [];
+});
+
+describe("offline Studio game reference", () => {
+  const link = { schemaVersion: 1, gameId: "game_123", name: "Private game", environment: "production", platforms: [] };
+
+  async function read(project: string) {
+    const lines: string[] = [];
+    const log = vi.spyOn(console, "log").mockImplementation(line => void lines.push(String(line)));
+    try {
+      await memoryCommand.parseAsync(["--project", project, "--json"], { from: "user" });
+    } finally {
+      log.mockRestore();
+    }
+    return JSON.parse(lines.join("\n"));
+  }
+
+  it("reports only the id and keeps the link out of memory file listings", async () => {
+    const project = realpathSync(makeProject());
+    const before = await read(project);
+    write(project, ".summer/publish.json", JSON.stringify(link));
+    const current = await read(project);
+    expect(before).not.toHaveProperty("linkedGame");
+    expect(current.linkedGame).toEqual({ gameId: "game_123" });
+    expect(current.memory.files).toEqual([]);
+    expect(JSON.stringify(current)).not.toMatch(/Private game|publish\.json/);
+  });
+
+  it("reads an explicitly selected Three.js project without discovering it from unrelated subfolders", async () => {
+    const parent = process.platform === "darwin" ? "/tmp" : tmpdir();
+    const project = mkdtempSync(join(parent, "summer-web-"));
+    tempDirs.push(project);
+    write(project, "summer.json", '{"engine":"threejs"}');
+    write(project, "package.json", '{"dependencies":{"three":"^0.180.0"}}');
+    write(project, ".summer/publish.json", JSON.stringify({ ...link, platforms: ["web"] }));
+    expect(findProjectRoot(join(project, ".summer"))).toBeNull();
+    expect((await read(project)).linkedGame).toEqual({ gameId: link.gameId });
+    expect((await read(realpathSync(project))).linkedGame).toEqual({ gameId: link.gameId });
+  });
+
+  it("keeps project memory available with no game hint for invalid or oversized metadata", async () => {
+    const project = realpathSync(makeProject());
+    write(project, ".summer/GameSoul.md", "# My brief");
+    const before = await read(project);
+    const invalid = [
+      { schemaVersion: 2 }, { environment: "staging" }, { gameId: "game_../../elsewhere" }, { gameId: "game_" },
+      { name: "Bad\nname" }, { lastReleaseId: "wrong" }, { lastBuildId: 2 }, { lastPublishedAt: "last week" },
+      { lastPublishedAt: "2026-12-29T19:30:00+99:99" }, { name: "\ud800" }, { gameId: "game_" + "1".repeat(124) },
+      { platforms: ["android", "android"] }, { platforms: ["mixed"] }, { apiToken: "private-secret" },
+    ].map(change => JSON.stringify({ ...link, ...change }));
+    for (const data of ["{", JSON.stringify(link) + " ".repeat(16 * 1024), ...invalid]) {
+      write(project, ".summer/publish.json", data);
+      expect(await read(project)).toEqual(before);
+    }
+  });
+
+  it("never borrows a different project's game through a linked folder, symlink or hard link", async () => {
+    const other = realpathSync(makeProject());
+    write(other, ".summer/publish.json", JSON.stringify(link));
+    const otherDir = join(other, ".summer");
+    const otherFile = join(otherDir, "publish.json");
+    const root = realpathSync(makeProject());
+    const alias = join(root, "alias");
+    symlinkSync(other, alias, "junction");
+    expect(await read(alias)).not.toHaveProperty("linkedGame");
+    symlinkSync(otherDir, join(root, ".summer"), "junction");
+    expect(await read(root)).not.toHaveProperty("linkedGame");
+    for (const createLink of [symlinkSync, linkSync]) {
+      const project = realpathSync(makeProject());
+      mkdirSync(join(project, ".summer"));
+      createLink(otherFile, join(project, ".summer", "publish.json"));
+      expect(await read(project)).not.toHaveProperty("linkedGame");
+    }
+  });
 });
 
 describe("memory command helpers", () => {

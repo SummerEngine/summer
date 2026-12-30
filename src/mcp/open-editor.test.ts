@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -163,6 +163,54 @@ it.each(["summer_get_project_context", "summer_call", "CLI dispatch"])(
     expect(await read({ include })).toMatchObject({ ...expected, omitted: expect.arrayContaining(include) });
   },
 );
+
+it("reads only the moved project's production game ID across local MCP and CLI without changing the link", async () => {
+  const original = join(dir, "original");
+  const moved = join(dir, "moved");
+  const gameId = "game_example_project";
+  const link = JSON.stringify({
+    schemaVersion: 1, gameId, name: "Private title", environment: "production", platforms: ["web", "windows"],
+    lastReleaseId: "release_private", lastBuildId: "build_private", lastPublishedAt: "2026-12-29T20:10:00Z",
+  });
+  await mkdir(join(original, ".summer"), { recursive: true });
+  await writeFile(join(original, "project.godot"), "config_version=5\n");
+  await writeFile(join(original, ".summer", "publish.json"), link);
+  await rename(original, moved);
+  const file = join(moved, ".summer", "publish.json");
+  await openEditor(JSON.stringify({
+    active_project_id: "other",
+    projects: [project("other", dir, true), project("chosen", moved)],
+  }));
+  configureMcpEngineSelection({ projectPath: moved });
+  vi.stubEnv("SUMMER_ENGINE_PROJECT", moved);
+  const client = await agent();
+  for (const reply of [(await context(client)).result, (await context(client, true)).result,
+    await dispatchTool("get-project-context", {})]) {
+    expect(reply.linkedGame).toEqual({ gameId });
+    expect(JSON.stringify(reply)).not.toMatch(/Private title|release_private|build_private|lastPublishedAt|publish\.json/);
+  }
+  expect(await readFile(file, "utf8")).toBe(link);
+  // Losing the link mid-session must not leave the previous game selected.
+  await writeFile(file, JSON.stringify({ ...JSON.parse(link), token: "private-secret" }));
+  const invalid = await context(client);
+  expect(invalid).toMatchObject({ ok: true, result: { projectId: "chosen" } });
+  expect(invalid.result).not.toHaveProperty("linkedGame");
+  expect(JSON.stringify(invalid)).not.toContain("private-secret");
+});
+
+it("requires both local Summer web project files before returning a linked game", async () => {
+  const client = await agent();
+  await openEditor();
+  await writeFile(join(dir, ".summer", "publish.json"), JSON.stringify({
+    schemaVersion: 1, gameId: "game_web", name: "Web", environment: "production", platforms: ["web"],
+  }));
+  await writeFile(join(dir, "package.json"), '{"dependencies":{"three":"^0.180.0"}}');
+  expect((await context(client)).result).not.toHaveProperty("linkedGame");
+  await writeFile(join(dir, "summer.json"), '{"engine":"threejs"}');
+  expect((await context(client)).result.linkedGame).toEqual({ gameId: "game_web" });
+  await rm(join(dir, "package.json"));
+  expect((await context(client)).result).not.toHaveProperty("linkedGame");
+});
 
 it("matches a pinned non-active folder by real path and never substitutes the active project", async () => {
   const client = await agent();

@@ -2,6 +2,9 @@
 
 Check which project is selected before editing.
 
+If linkedGame.gameId is present, verify the exact production game with games.get
+using the signed-in account. A local link never authorizes publishing.
+
 In standalone v4, a running Summer Editor returns source "summer-editor", projectId,
 projectName, projectPath and currentScene. Use editor_help to discover its operations
 and editor_exec to run them. Requested legacy blocks appear in omitted. This read

@@ -22,7 +22,10 @@ Its current text lives on the hosted Summer Engine MCP, the same text the Studio
 
 A call written `area.action({...})` is the tool `summer_area_action` when your client lists it, else `summer_call({ op: "area.action", input: {...} })`; `summer_search` finds any operation and its exact input. Engine tools keep their `summer_*` names.
 
-1. `games.list()` finds the game; `games.create({ title, targets })` makes a new one with its first store page draft. Include `web` in `targets` so it plays in the browser. Keep the `gameId`.
+1. Confirm the game. Never guess by title or publish automatically.
+   - For a local project, check `summer_get_project_context`. With the editor closed, run `summer memory --project <folder> --json`. The optional `linkedGame.gameId` travels with the folder.
+   - Treat the link only as a reference. Verify the exact ID with the signed-in production account using `games.get({ gameId })` or `summer games get --game-id <id>`. If access fails or the game differs from the owner's intent, stop and ask the owner.
+   - Without a link, use `games.list()` and ask the owner to identify the game. Only use `games.create({ title, targets })` when the owner wants a new game. Include `web` in `targets` so it plays in the browser. Keep the `gameId`.
 2. `store.get_listing({ gameId })` reads the page: text per store, art per slot, the publish checklist and the tags a page can pick.
 3. `store.update_listing`, `store.set_art`, `store.set_trailer` and `store.set_sound` fill it until `readyToPublish` is true. Editing never publishes.
 4. Use an existing archive. If the Summer Games bundle still needs to be built, use `summer_export_game`. For a Summer Games export bundle, run `release-readiness` on the exact ZIP and report each check to the owner. A hosted game also needs a verified online join. Preview the upload with `summer_publish_build`, passing `gameId`, `clientVersion` and `file`. For a platform ZIP, also pass `platform` (`web`, `macos-universal`, `windows-x64` or `linux-x64`). After the owner approves the preview, repeat the same call with `confirm: true` and report the store’s checks.
@@ -45,6 +48,7 @@ No Summer MCP tools in this session? Run each one as a command; when `summer --v
 |---|---|
 | `summer_docs_read` | `summer docs read` |
 | `summer_export_game` | `summer engine export-game` |
+| `summer_get_project_context` | `summer engine get-project-context` |
 | `games.create` | `summer games create` |
 | `games.list` | `summer games list` |
 | `summer_search` | `summer ops search "<what you want>"` |

@@ -68,7 +68,13 @@ Ask the user **one** focused question and wait for the answer:
 If they already gave a clear symptom in the request, skip the question.
 If they say "something's broken", that one question is your only call until they reply. Don't run tools yet.
 
-### 2. Diagnose — cheapest tool first
+### 2. Check the connection and read the error
+
+With Summer Editor open, call `editor_help` and verify the selected project. An older tool can report `engine_not_running` while this works. If you have only a shell, check `summer status` and confirm the full or engine MCP profile. Avoid launching a second process.
+
+Use `editor_exec` with `{"op":"diagnostics"}` for logged errors. Check Play with `{"op":"runtime.control","args":{"action":"status"}}`. Reproduce the failure and verify the behavior after a fix. Empty logs cannot prove that a file compiles. If an operation is missing from `editor_help`, report the missing capability. Continue at step 3 with your evidence.
+
+#### Legacy engine diagnostics
 
 In strict order. Stop at the first one that returns useful signal.
 
@@ -145,7 +151,7 @@ Surface the proposed fix in plain language and ask permission. Two patterns:
 
 The fix is not done until the same diagnostic that found the bug returns clean.
 
-- Script error → re-run `summer_get_script_errors`.
+- Script error → repeat the failing operation in Summer Editor and check its logs. For a legacy engine, re-run `summer_get_script_errors`.
 - Runtime error → re-run the play/reproduce/check-debugger loop.
 - Console warning → `summer_clear_console`, then `summer_play` and confirm clean output.
 

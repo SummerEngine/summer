@@ -36,10 +36,10 @@ If `CLAUDE.md` says "skip the brainstorm, just build it" and a skill says "alway
 Three layers:
 
 - **Skills** — discipline guides that fire on specific situations: brainstorming a game, designing a mechanic, building an FPS controller, debugging a crash, shipping a build. Each one is a SKILL.md you load via the Skill tool.
-- **MCP tools** — `summer_*` tools that talk to the running Summer Engine on `localhost:6550`. Scene mutation (`summer_add_node`, `summer_set_prop`), inspection (`summer_get_scene_tree`, `summer_inspect_node`), play/diagnostics (`summer_play`, `summer_get_diagnostics`), asset import (`summer_import_from_url`), and the rest of the `summer_*` set.
+- **MCP tools** — with Summer Editor open, call `editor_help` to discover the connected project and available operations. Use `editor_exec` to run them. The legacy engine serves scene tools such as `summer_add_node` and `summer_inspect_node` on `localhost:6550`.
 - **Operations** — Summer's cloud work (generating images, 3D, audio, video and animation, editing assets, store pages, jobs) is named by operation: `assets.generate_3d`, `jobs.wait`. A call written `area.action({...})` is one operation: use the tool `summer_area_action` when your client lists it, else `summer_call({ op: "area.action", input: {...} })`. `summer_search` finds any operation and its exact input. Long work (3D, video, animation) answers with a job: `jobs.wait({ jobId })` until it finishes. Spending operations accept `dryRun: true`, which returns the person's estimated credits and changes nothing.
 
-**No `summer_*` tools in this session?** The host may not have loaded them yet, or Summer was set up without MCP (`summer setup <agent> --cli`). This does not tell you whether the engine is running. Every tool and operation is also a `summer` command in the shell: use the `summer-cli` skill and continue in this session. Each skill's **From a shell** table gives the command for each tool it names.
+**Check the connection before launching.** Call `editor_help` even if an older `summer_*` tool reports `engine_not_running`. On a current standalone server, `summer_get_project_context` also identifies Summer Editor with `source: "summer-editor"`. Confirm the intended project. From a shell use `summer status`. If MCP tools are missing, check the launcher and full or engine profile. The `summer-cli` skill covers shell commands.
 
 **Scripting language:** The user is making a Summer game with the Summer SDK.
 GDScript is the default creator language. Summer Engine follows its upstream
@@ -49,9 +49,9 @@ engine's own version string. You can write game code in either:
 - **GDScript** (`.gd`) — the default and strongly recommended choice. Best supported by Summer skills (see `gdscript-patterns`), needs no .NET SDK, iterates faster, produces smaller builds, and supports Web/HTML5 and `summer.games` exports.
 - **C#** (`.cs`) — supported for native desktop/mobile targets when the Mono runtime and templates are installed, **but we recommend against using C# / Mono if you are unsure**. Use C# only when the user specifically wants C# or already has a C# codebase (note that Web/HTML5 export requires GDScript / non-Mono templates, and `gdscript-patterns` has no C# counterpart yet). When writing C#, use the upstream C# API reference matching the current Summer technical base and confirm the choice before starting; switching languages mid-project is painful.
 
-Scenes are always `.tscn`/`.scn`. Resources are always `.tres`/`.res`. Drive the engine through `summer_*` tools — do not hand-edit `.tscn` files; the editor holds in-memory state that diverges from disk. 3 or more scene edits are one `summer_run_script` with `scenePath` (snapshot, script, diff, screenshot; see `scene-scripting`), not a chain of single calls.
+Scenes use `.tscn` or `.scn`. Resources use `.tres` or `.res`. In Summer Editor, follow the project's editing instructions and use the operations returned by `editor_help`. In the legacy engine, use scene tools for open scenes because saves can overwrite disk edits. Batch three or more edits in `summer_run_script` with `scenePath` as described in `scene-scripting`.
 
-The engine must be running for operations that touch scenes or diagnostics, over either MCP or CLI. Use the startup sequence in `summer-cli` to open the intended project and verify its connection.
+For Summer Editor, check Play with `editor_exec` and `{"op":"runtime.control","args":{"action":"status"}}`. Use `{"op":"diagnostics"}` for logged errors. This does not compile a script. A working Editor connection is enough to continue.
 
 `.summer/` is the project's durable memory. `summer_get_project_context` surfaces a lightweight `projectMemory` summary; use it to read only the relevant Markdown before creative, audio, dialogue, level, or character work. Facts marked `priority: locked` are stable project decisions and require explicit user confirmation before changing.
 
@@ -93,7 +93,7 @@ These thoughts mean STOP. Check skills first.
 | "This is just a quick fix" | Quick fixes break games. Check the skill. |
 | "I know how to add a node, I'll just call the MCP" | The skill encodes the order of operations. Check it. |
 | "The user just wants me to start" | Most "just build it" requests still benefit from the brainstorm-game skill. Offer it. |
-| "I can read the .tscn file directly" | `summer_get_scene_tree` and `summer_inspect_node` are authoritative. Files lag the editor's in-memory state. |
+| "I can read the .tscn file directly" | Check which editor is open. A legacy engine can hold unsaved changes. Use its `summer_get_scene_tree` and `summer_inspect_node` for live state. |
 | "I'll skip the soul file" | `.summer/GameSoul.md` is what every other skill reads. Honor it. |
 | "This voice or canon fact is probably fine to change" | Check `.summer/memory` first. `priority: locked` facts require explicit user confirmation. |
 | "I don't need to brainstorm — they said FPS" | Even with the genre named, brainstorm-game scopes mechanics, art direction, and the cut list. Skip only if explicitly told to. |
@@ -126,7 +126,7 @@ The skill itself tells you which. Default to rigid when unsure.
 These are different failures:
 
 1. **The tool is absent from this session:** use its shell equivalent from `summer-cli`. Do not ask the user to restart the editor just to make MCP tools appear.
-2. **The operation returns `engine_not_running`:** follow `summer-cli`'s "Start or reconnect to Summer Engine" sequence. With shell access, launch the selected project yourself using `summer run "<project-path>"` (or `summer run .` from its root). If installation is needed, the guide covers `summer dev` and consent. Do not hand the launch back to the user unless your environment cannot perform it.
+2. **The operation returns `engine_not_running`.** Check `editor_help` or `summer status`. If Summer Editor is connected, use `editor_exec` with a listed operation. If a needed operation is missing, report that limitation. Only follow the `summer-cli` startup sequence when a legacy engine is the intended target and is offline.
 3. **The editor is still importing:** follow its readiness message, then verify the intended project with `summer_get_project_context` or `summer engine get-project-context` before retrying the original operation. While waiting, read code, plan, or draft GDScript.
 
 Do not bypass a connection failure by launching stock Godot or hand-editing a scene that is open in the editor. Report the specific blocker if Summer cannot start; saving from the editor can overwrite external scene edits.
@@ -173,14 +173,10 @@ No Summer MCP tools in this session? Run each one as a command; when `summer --v
 | `summer_docs_read` | `summer docs read` |
 | `summer_docs_search` | `summer docs search` |
 | `summer_add_node` | `summer engine add-node` |
-| `summer_get_diagnostics` | `summer engine get-diagnostics` |
 | `summer_get_project_context` | `summer engine get-project-context` |
 | `summer_get_scene_tree` | `summer engine get-scene-tree` |
-| `summer_import_from_url` | `summer engine import-from-url` |
 | `summer_inspect_node` | `summer engine inspect-node` |
-| `summer_play` | `summer engine play` |
 | `summer_run_script` | `summer engine run-script` |
-| `summer_set_prop` | `summer engine set-prop` |
 | `jobs.wait` | `summer jobs wait` |
 | `summer_search` | `summer ops search "<what you want>"` |
 <!-- /shell-commands -->

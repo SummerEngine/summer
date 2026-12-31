@@ -9,15 +9,15 @@ allowed-tools: Bash Read
 
 # Summer from the shell
 
-Use this skill when the session has no `summer_*` MCP tools (including after setup, before the host loads them), when Summer Engine needs starting, or when a script or CI job runs Summer. Every Summer capability is an operation named `area.action`, and every operation is one command: `summer <area> <action>`. The commands run the same code as the MCP tools and give the same answers. Missing MCP tools do not mean the engine is stopped: continue through the Summer CLI in this session.
+Use this skill for shell commands, scripts and CI. A host with no MCP tools can still reach cloud operations. For an open Summer Editor project, run `summer status` before starting a process. Confirm the project in `editor_help` and use `editor_exec` with the listed operations. A legacy tool can report `engine_not_running` even when Summer Editor is connected.
 
 First run `summer --version`. If the shell does not find `summer`, or the version is below 4.0 (an old global install, which has no `summer <area> <action>` commands), put `npx -y summer-engine@4.11.0` in place of `summer`, with the same arguments. In Windows PowerShell, write `npx.cmd`.
 
 ## The five commands in a game project
 
 <!-- project-commands: the AGENTS.md that summer create and summer setup write copies this list -->
-1. `summer run .` opens the project in Summer Engine when run from its root (the folder containing `project.godot`). An agent's run stays in the background. If the engine is not installed, use `summer dev .`; installation needs the person's consent before adding `--yes`. Bare `summer run` fails: always give the project path.
-2. `summer engine get-project-context` (MCP: `summer_get_project_context`) verifies the connected project, its main scene and the engine version. Run it before editing; a launch command exiting successfully does not by itself prove the editor is ready.
+1. `summer status` checks the connection. If Summer Editor is connected, use `editor_help` and `editor_exec`. Keep that Editor open. The next three shell commands target the legacy engine.
+2. `summer engine get-project-context` verifies the project in the legacy engine. To open an existing project there when it is offline, run `summer run .` from the folder with `project.godot`, then verify the project again. If the legacy engine is missing, `summer dev .` can install it with the person's consent.
 3. `summer engine play`, then `summer engine get-diagnostics` (MCP: `summer_play`, `summer_get_diagnostics`), runs the game and reads its errors. `summer engine stop` (`summer_stop`) ends it.
 4. `summer engine screenshot` (MCP: `summer_screenshot`) saves an image of the editor or the running game. Open its `localPath` to look.
 5. `summer ops search "<what you want>"` (MCP: `summer_search`) finds any other operation. Run it as `summer <area> <action>` (MCP: `summer_call`), with `--dry-run` first for a change.
@@ -25,7 +25,7 @@ First run `summer --version`. If the shell does not find `summer`, or the versio
 
 ## Start or reconnect to Summer Engine
 
-Use this sequence for both MCP and CLI sessions. Engine commands need no sign-in.
+Use these steps only for a legacy engine. If Summer Editor is already connected, use its MCP tools. In the full or engine profile call `editor_help`, then `editor_exec` with `{"op":"runtime.control","args":{"action":"status"}}` for Play status. The Editor chooses its own port. Leave `SUMMER_BIN`, `SUMMER_ENGINE_BINARY` and `--instance` unset for Editor discovery.
 
 1. **Select the project.** Find its `project.godot` and run commands from that folder. For a new game, follow `new-project`: `summer dev 3d-basic my-game` creates and opens a starter. For an existing game, keep its exact path; do not create a replacement project to recover a connection.
 2. **Open it yourself when shell access is available.** Run `summer run .` from the project root, or `summer run "<project-path>"`. This opens an installed Summer Engine; it does not install one. `summer run --no-project` opens the project manager without a project and is not a recovery step for working on a game.
@@ -94,7 +94,7 @@ A publish or another live change can answer `Needs approval` with a link. Give t
 - `summer assets get --asset-id <id>` saves only with `--out`.
 - A save never overwrites a file. Tell the person the `localPath`.
 
-## 7. The engine
+## 7. The legacy engine
 
 Engine commands (`summer engine …`) drive the Summer Engine app on this machine. The app must run with the project open.
 

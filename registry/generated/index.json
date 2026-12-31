@@ -1291,8 +1291,8 @@
     {
       "id": "skill/debug",
       "kind": "skill",
-      "version": "1.0.5",
-      "content_hash": "612270e297d101ec67f6f55138f076a8cfca785fcf9c66213e0a64182f74bcba",
+      "version": "1.0.6",
+      "content_hash": "26dab211865e43beafcab3ff13611693af7b98b91bef7519fc3c22cc755e4591",
       "summary": "Disciplined bug, crash and error loop: script errors, console, debugger, hypothesis, fix, verify.",
       "use_when": [
         "the user reports a bug, crash, error, or unexpected behavior in a Summer project, before making code or scene changes",
@@ -4316,8 +4316,8 @@
     {
       "id": "skill/summer-cli",
       "kind": "skill",
-      "version": "1.0.3",
-      "content_hash": "cd8090a48e34e636e51adc84a520e3788b91c9599bc9a0b06d5d6d6fb8e6feb2",
+      "version": "1.0.4",
+      "content_hash": "c732b0e2e2237cc9b5ca495dda8959cc887d6315417bae10c85558cb8c4befb7",
       "summary": "Summer as shell commands, no MCP: sign in, run operations, follow jobs, save files, drive the engine.",
       "use_when": [
         "the session has no summer_* MCP tools, or Summer was set up with summer setup <agent> --cli",
@@ -5013,8 +5013,8 @@
     {
       "id": "skill/using-summer",
       "kind": "skill",
-      "version": "1.0.7",
-      "content_hash": "99aa55e1d7c2d77762881706d69acfdf2734023e2862434c2b44a472ce9148ad",
+      "version": "1.0.8",
+      "content_hash": "720dfe344d674844add34554bfa29affbb9843077f14fc8d86f48aec4a837a66",
       "summary": "Session bootstrap: how to find and use Summer skills and the summer-engine MCP before any response.",
       "use_when": [
         "starting any conversation in a Summer Engine project",

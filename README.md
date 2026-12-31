@@ -60,6 +60,10 @@ For Codex, run `npx -y summer-engine@latest setup codex --yes`. The standalone M
 
 Open Summer Editor during that same Codex session. Call `summer_get_project_context` to check the selected project and current scene. When the result says `source: "summer-editor"`, use `editor_help` to find a native operation and `editor_exec` to run it. To target one project, start `summer mcp --project <folder>`. If that folder is missing from the editor’s project list, the call stops without switching projects. Closing the editor leaves cloud generation available. The assets-only profile keeps its cloud-only tool list.
 
+For external agents such as Antigravity, use the default `summer mcp` with the full or engine profile. Open the project in Summer Editor and check `summer status`. A connected Editor uses its own bridge through `summerd`. You can verify it without changing the project by calling `editor_exec` with `{"op":"runtime.control","args":{"action":"status"}}`. For Play, change the action to `play`. Use `{"op":"diagnostics"}` for logged runtime errors. This does not compile a specific script.
+
+Leave `SUMMER_BIN`, `SUMMER_ENGINE_BINARY` and `--instance` unset for Editor discovery. These select a legacy engine. Starting the standalone runtime yourself or creating an `api-token` cannot connect an agent to the Editor. If an agent only lists older engine tools, check its configured launcher and profile, then refresh its MCP servers.
+
 With Summer installed, your agent can:
 
 - **Build real games**: scenes, scripts, physics and UI, through live MCP tools.

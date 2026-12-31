@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { serveTestEditor } from "../test-helpers/open-editor.js";
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ beforeEach(async () => {
   for (const key of [
     "SUMMER_ENGINE_STATE_DIR", "SUMMER_ENGINE_INSTANCE_ID", "SUMMER_ENGINE_PROJECT",
     "SUMMER_BIN", "SUMMER_ENGINE_BINARY", "SUMMER_HEADLESS_ROUTING", "SUMMER_EDITOR_CHAT",
-    "SUMMER_MCP_HTTP_URL", "SUMMER_MCP_HTTP_TOKEN",
+    "SUMMER_MCP_HTTP_URL", "SUMMER_MCP_HTTP_TOKEN", "SUMMER_SURFACE", "SUMMER_PROFILE",
   ]) vi.stubEnv(key, undefined);
   vi.stubEnv("SUMMER_AUTO_LAUNCH", "0");
   vi.stubEnv("SUMMERD_DIR", dir);
@@ -56,47 +56,37 @@ function project(id: string, path: string, active = false) {
   };
 }
 
-async function openEditor(list = JSON.stringify({ active_project_id: "chosen", projects: [project("chosen", dir, true)] })) {
-  let changes = 0;
-  const server = createServer(async (req, res) => {
-    // The legacy instance shares the fixture port, with a distinct project identity.
-    if (req.url?.startsWith("/api/")) {
-      const data = req.url.startsWith("/api/health")
-        ? { ok: true, engine: "summer", version: "0.5.42", instanceId: "legacy", projectIdHash: "legacy-hash" }
-        : { ok: true, data: { projectName: "Legacy Game", projectPath: join(dir, "tmp") } };
-      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(data));
-      return;
-    }
-    if (req.headers.authorization !== "Bearer test-only") { res.writeHead(401).end(); return; }
-    if (req.method !== "POST") { res.writeHead(405).end(); return; }
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    const { id, method, params } = JSON.parse(Buffer.concat(chunks).toString());
-    if (id === undefined) { res.writeHead(202).end(); return; }
-    const url = new URL(req.url!, "http://localhost");
-    let result;
-    if (method === "initialize") {
-      result = { protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "summer-editor", version: "1" } };
-    } else if (params.arguments.op === "project.list") {
-      result = { content: [{ type: "text", text: list }] };
-    } else if (params.arguments.op === "lost-result") {
-      changes++;
-      req.socket.destroy();
-      return;
-    } else {
-      result = { content: [{ type: "text", text: url.pathname }, { type: "image", mimeType: "image/png", data: "cGl4ZWxz" }] };
-    }
-    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id, result }));
-  });
-  await new Promise<void>((done, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", done); });
-  cleanup.push(async () => { server.closeAllConnections(); await new Promise<void>((done) => server.close(() => done())); });
-  const address = server.address();
-  if (!address || typeof address === "string") throw new Error("Missing test port");
-  await writeFile(join(dir, "tmp", "mcp-http-bridge.json"), JSON.stringify({ base_url: "http://127.0.0.1:" + address.port + "/mcp", token: "test-only" }));
-  // Even if discovery falls back to api-port it can only reach this disposable fixture.
-  await writeFile(join(dir, ".summer", "api-port"), String(address.port));
-  return { changes: () => changes, port: address.port };
+function openEditor(list = JSON.stringify({ active_project_id: "chosen", projects: [project("chosen", dir, true)] })) {
+  return serveTestEditor(dir, list, cleanup);
 }
+
+it("routes an agent from legacy tools to native Play and diagnostics without launching a second engine", async () => {
+  const client = await agent("full");
+  await openEditor();
+  const intro = client.getInstructions()?.slice(0, 512);
+  expect(intro).toContain("editor_exec");
+  expect(await context(client)).toMatchObject({ ok: true, result: { source: "summer-editor" } });
+  for (const [name, args, expected] of [
+    ["summer_play", {}, /editor_exec.*runtime\.control/],
+    ["summer_call", { op: "engine.play", input: { players: 2 } }, /editor_help.*runtime\.control/],
+    ["summer_get_script_errors", { path: "res://hero.gd" }, /diagnostics.*compile/i],
+    ["summer_call", { op: "engine.get_script_errors", input: { path: "res://hero.gd" } }, /diagnostics.*compile/i],
+    ["summer_get_scene_tree", {}, /editor_help.*editor_exec/],
+  ] as const) {
+    const reply = await client.callTool({ name, arguments: args });
+    expect(reply.structuredContent).toMatchObject({
+      ok: false,
+      error: { code: "unsupported", retry: "no", next: { say: expect.stringMatching(expected) } },
+    });
+  }
+  for (const args of [{ op: "runtime.control", args: { action: "play" } }, { op: "diagnostics" }]) {
+    const live = await client.callTool({ name: "editor_exec", arguments: args });
+    expect(live.isError).not.toBe(true);
+    expect(live.content).toContainEqual({ type: "text", text: "/mcp" });
+  }
+  const preview = await client.callTool({ name: "summer_call", arguments: { op: "engine.play", input: {}, dryRun: true } });
+  expect(preview.structuredContent).toMatchObject({ ok: true, status: "dry_run" });
+});
 
 it("keeps cloud generation available while an editor opens and disconnects in the same agent session", async () => {
   const client = await agent();

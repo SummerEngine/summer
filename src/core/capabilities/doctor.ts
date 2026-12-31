@@ -4,7 +4,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { getAuthToken, getUserInfo } from "../auth.js";
 import { ENGINE_BIN_ENV, ENGINE_BINARY_ENV, findEngineBinary } from "../engine-install.js";
 import { checkEngineHealth, getApiPort, getApiToken } from "../engine.js";
-import { prefersLegacyEngine, probeOpenEditor } from "../open-editor.js";
+import { canUseEditorTools, editorConnectionHint, probeOpenEditor } from "../open-editor.js";
 import { isVersionAtLeast } from "../launch-posture.js";
 import { EXPORT_MIN_ENGINE_VERSION, installedEngineVersion } from "./export-engine-version.js";
 import { brandLine, c, pad, sym, tildeify } from "../format.js";
@@ -227,8 +227,7 @@ export async function checkStoreSignIn(
 
 /** A debug report owns its target, including an explicitly unreachable one. */
 export async function checkEditorConnection(editorTools: boolean, options: DoctorOptions): Promise<DoctorCheck[]> {
-  const useEditor = options.reportEngine === undefined && editorTools && options.profile !== "assets"
-    && resolveSurface(undefined) === "v4" && !prefersLegacyEngine();
+  const useEditor = options.reportEngine === undefined && editorTools && canUseEditorTools(options.profile);
   const editor = useEditor ? await probeOpenEditor() : undefined;
   if (editor) {
     return [
@@ -275,9 +274,9 @@ export function checkEngineInstall(readVersion: (binary: string) => string | nul
 
   return {
     id: "engine-install",
-    label: "Engine",
+    label: "Legacy Engine",
     status: "warning",
-    message: `not installed (run: summer install, or set ${ENGINE_BIN_ENV} / ${ENGINE_BINARY_ENV} to an existing binary)`,
+    message: `binary not found. For Summer Editor, open the project and use v4 MCP without ${ENGINE_BIN_ENV} or ${ENGINE_BINARY_ENV}. For the legacy engine, run summer install.`,
   };
 }
 
@@ -290,7 +289,7 @@ async function checkLocalApi(): Promise<DoctorCheck> {
       id: "local-api",
       label: "Local API",
       status: "warning",
-      message: "engine not running",
+      message: `legacy engine not connected. ${editorConnectionHint()}`,
       details: { port },
     };
   }
@@ -301,7 +300,7 @@ async function checkLocalApi(): Promise<DoctorCheck> {
       id: "local-api",
       label: "Local API",
       status: "warning",
-      message: `not responding on :${port}`,
+      message: `legacy engine not responding on :${port}. ${editorConnectionHint()}`,
       details: { port },
     };
   }

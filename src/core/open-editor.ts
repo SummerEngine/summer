@@ -9,6 +9,7 @@ import { engineBinaryOverride } from "./engine-install.js";
 import type { ProjectContextArgs } from "./capabilities/project-context.js";
 import { ENGINE_INSTANCE_ENV, ENGINE_STATE_DIR_ENV, findProjectRoot, type EngineSelection } from "./engine.js";
 import { TOOLKIT_VERSION } from "./version.js";
+import { parseProfile, resolveSurface } from "./tool-profiles.js";
 
 // The running editor owns its private endpoint and project catalog. Read its
 // descriptor on demand so a long-lived client follows editor restarts.
@@ -58,6 +59,18 @@ export function prefersLegacyEngine(selection?: EngineSelection): boolean {
   return Boolean(selection?.instanceId || process.env[ENGINE_INSTANCE_ENV] ||
     process.env[ENGINE_STATE_DIR_ENV] !== undefined || engineBinaryOverride() ||
     process.env.SUMMER_HEADLESS_ROUTING === "1");
+}
+
+/** CLI diagnostics follow the same target as standalone MCP. Keep explicit
+ * legacy pins intact even when an unrelated desktop session is open. */
+export function canUseEditorTools(profile = parseProfile(process.env.SUMMER_PROFILE)): boolean {
+  return resolveSurface(undefined) === "v4" && profile !== "assets" && !prefersLegacyEngine();
+}
+
+export function editorConnectionHint(): string {
+  const override = engineBinaryOverride();
+  if (override) return `${override.name} selects the legacy engine. For Summer Editor, unset SUMMER_BIN and SUMMER_ENGINE_BINARY in the MCP launcher and restart it.`;
+  return "For Summer Editor, open your project and use the default v4 MCP with the full or engine profile.";
 }
 
 /** A descriptor alone can be stale. Verify the authenticated MCP handshake. */

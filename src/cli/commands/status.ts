@@ -2,6 +2,7 @@ import { Command } from "commander";
 import { getAuthToken, getUserInfo, hasEnvAuthToken } from "../../core/auth.js";
 import { resolveGatewayUrl } from "../../core/config.js";
 import { getApiToken, getApiPort, checkEngineHealth } from "../../core/engine.js";
+import { canUseEditorTools, editorConnectionHint, probeOpenEditor } from "../../core/open-editor.js";
 
 export const statusCommand = new Command("status")
   .description("Check Summer Engine status, connection, and auth state")
@@ -20,6 +21,7 @@ export interface StatusReport {
   engine:
     | { state: "not_running" }
     | { state: "not_responding"; port: number }
+    | { state: "running"; source: "summer-editor"; port: number }
     | { state: "running"; port: number; version: string };
 }
 
@@ -33,6 +35,10 @@ export async function readStatus(): Promise<StatusReport> {
       ? { signedIn: true, source: "env" }
       : { signedIn: true, source: "stored", ...(await storedIdentity()) };
 
+  if (canUseEditorTools()) {
+    const editor = await probeOpenEditor();
+    if (editor) return { auth, engine: { state: "running", source: "summer-editor", port: editor.port } };
+  }
   if (!(await getApiToken())) return { auth, engine: { state: "not_running" } };
   const port = await getApiPort();
   const health = await checkEngineHealth(port);
@@ -56,9 +62,13 @@ export async function runStatus(log: (message: string) => void): Promise<void> {
     log(`  Auth: Logged in${identity}`);
   }
 
+  if ("source" in engine) {
+    log(`  Summer Editor: Connected on :${engine.port} (use editor_help and editor_exec)`);
+    return;
+  }
   if (engine.state === "not_running") {
-    log("  Engine: Not running (no api-token found)");
-    log("\n  To start: summer run");
+    log("  Legacy Engine: Not connected");
+    log(`  ${editorConnectionHint()}`);
     return;
   }
 
@@ -66,8 +76,8 @@ export async function runStatus(log: (message: string) => void): Promise<void> {
   log(`  Port: ${engine.port}`);
 
   if (engine.state === "not_responding") {
-    log("  Engine: Not responding (may have closed since last launch)");
-    log("\n  To start: summer run");
+    log("  Legacy Engine: Not responding (may have closed since last launch)");
+    log(`  ${editorConnectionHint()}`);
     return;
   }
 

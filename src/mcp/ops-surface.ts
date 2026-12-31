@@ -10,6 +10,7 @@ import { TAKES_OUT, withOutField, type FileSaver } from "../core/ops/save-files.
 import { loadLibraryIndex } from "../core/library-search.js";
 import { FOOTER_SUFFIX } from "../core/library-read.js";
 import type { HostedLocalHook } from "./hosted-mount.js";
+import { resolveToolDispatch } from "../core/capabilities/tool-dispatch.js";
 
 /**
  * The v4 surface of the local MCP (`summer mcp --surface v4`, SUMMER_SURFACE=v4):
@@ -41,18 +42,16 @@ export const SUMMER_CALL = "summer_call";
  * going. The same rule is in the AGENTS.md block (project-memory/agent-instructions.ts).
  */
 export const FIRST_GAME_LOOK_RULE =
-  "First game in a new project: make it look finished, even if they asked for a quick prototype, because the first frame decides if they keep going. " +
-  "Keep their features and raise the look: sky and sun with shadows, fog, a texture on every surface, real models for player, characters and props (starter project and summer_assets_search first, never capsules or boxes as final art), one palette, a styled UI font. " +
-  "Before you say it is ready, play it and check a screenshot of the running game.";
+  "Make the first frame look finished even for a prototype. Keep the requested features. Use sky, sun, shadows, fog, textured surfaces, one palette and a styled UI font. Use real models for characters and props (starter project and summer_assets_search first, no placeholder shapes). Play and check a screenshot before calling it ready.";
 
 export const OPS_MCP_INSTRUCTIONS =
-  "Summer Engine MCP. " +
+  "Read summer_get_project_context first. For summer-editor use editor_help and editor_exec. " +
   FIRST_GAME_LOOK_RULE +
-  " Read summer_get_project_context first. For a Summer Editor result, use editor_help to discover operations and editor_exec to run them. Legacy engine tools use a separate connection. Write GDScript files directly and import assets through Summer. " +
+  ' In Summer Editor, use editor_exec with {"op":"runtime.control","args":{"action":"play"}} for Play and {"op":"diagnostics"} for runtime logs. Use editor_help for other operations. Keep the same editor open. Write GDScript files directly and import assets through Summer. ' +
   "Listed tools are the common jobs; for anything else, summer_search describes the job in words and returns the operation and its exact input, then summer_call runs it. " +
-  "More than 3 scene edits: one summer_run_script with scenePath. Each engine tool's full guide: summer_docs_read. Long work answers with a job: jobs.wait. " +
+  "Each engine tool's full guide: summer_docs_read. Long work answers with a job: jobs.wait. " +
   "Going live: skill/release-checklist, then store.go_live with the person's yes; a game is live once Summer's automated checks pass, so never tell anyone to wait for a review. Prices and other live changes may answer needs_approval with a link: give it to the person. " +
-  "Opening the Summer editor and playing the game in a window is allowed and expected: summer_play, then summer_screenshot or summer_frame_shot to see it; close what you opened, one editor at a time.";
+  "Only on the legacy engine, use summer_run_script with scenePath for more than 3 scene edits and summer_play then summer_screenshot or summer_frame_shot to check the game. Close what you opened.";
 
 /** The assets profile's version: no engine tools, so it names none. */
 export const OPS_MCP_ASSETS_INSTRUCTIONS =
@@ -73,6 +72,8 @@ export interface OpsSurfaceOptions {
   cloud: CloudCaller;
   /** The legacy toolset: list every local 3.x name too, each running as it did in 3.x. */
   legacy?: boolean;
+  /** Only standalone sessions that offer editor_help and editor_exec can redirect an agent. */
+  editorConnected?: () => Promise<boolean>;
   /** Saves generated files on this machine (`out`, localPath); shared with the mounted hosted tools. */
   files: FileSaver;
   /** A Studio page op in the running app's own Studio tab (core/ops/studio-page.ts); null sends it to Summer's server. */
@@ -222,6 +223,21 @@ export function applyOpsSurface(server: McpServer, options: OpsSurfaceOptions): 
   /** Tools listed with the v4 engine shape; their parameter descriptions are cut in tools/list. */
   const engineTools = new Set<string>();
 
+  // A legacy tool can auto-launch a different executable. Check the live target
+  // before dispatch, including for aliases, but never for offline tools or dry runs.
+  async function editorAlternative(op: string, tool: string) {
+    if (!options.editorConnected || !op.startsWith("engine.") || op === "engine.get_project_context"
+        || !resolveToolDispatch(tool)?.engineRequired || !await options.editorConnected()) return;
+    let say = "Use editor_help to find the corresponding Summer Editor operation and editor_exec to run it.";
+    if (op === "engine.play" || op === "engine.stop" || op === "engine.is_running") {
+      const action = op === "engine.is_running" ? "status" : op.slice("engine.".length);
+      say = `Check editor_help for runtime.control options. For the main game use editor_exec with {"op":"runtime.control","args":{"action":"${action}"}}. Confirm the requested mode is supported first.`;
+    } else if (op === "engine.get_script_errors") {
+      say = 'Use editor_exec with {"op":"diagnostics"} for logged errors. This does not compile an individual script.';
+    }
+    return toolResult(errorAnswer("unsupported", `${op} requires the legacy engine. Summer Editor is connected. Nothing ran.`, { next: { say } }));
+  }
+
   // docs.search and docs.read under their 4.0 names, same handlers.
   for (const [alias, original] of DOCS_ALIASES) {
     const tool = tools[original];
@@ -285,6 +301,8 @@ export function applyOpsSurface(server: McpServer, options: OpsSurfaceOptions): 
       description: describe(op, name),
       annotations: annotationsForEffect(def.effect, Boolean(facts.get(name)?.network), def.title),
       callback: (async (...args: unknown[]) => {
+        const alternative = await editorAlternative(op, name);
+        if (alternative) return alternative;
         const raw = await handler(...args);
         return toolResult(answerOfEngineResult(raw, op, answerOptions), raw);
       }) as never,
@@ -323,6 +341,8 @@ export function applyOpsSurface(server: McpServer, options: OpsSurfaceOptions): 
       shape,
       annotationsForEffect(def.effect, Boolean(facts.get(def.tool)?.network), def.title),
       (async (args: Record<string, unknown>, extra: unknown) => {
+        const alternative = await editorAlternative(op, def.tool);
+        if (alternative) return alternative;
         const raw = await (base.handler as Handler)(splitToolArgs(def, args ?? {}), extra);
         return toolResult(answerOfEngineResult(raw, op, answerOptions), raw);
       }) as never
@@ -408,6 +428,8 @@ export function applyOpsSurface(server: McpServer, options: OpsSurfaceOptions): 
         preview: { summary: `${entry?.title ?? op}${target}: the input is valid. Nothing was done.`, changes: [], approval: entry?.approval ?? "none", estimate: null, valid: true },
       });
     }
+    const alternative = await editorAlternative(op, toolName);
+    if (alternative) return alternative;
     const handler = rawHandlers.get(toolName) ?? (tools[toolName].handler as Handler);
     const result = checked.data === undefined ? await handler(extra) : await handler(checked.data, extra);
     const raw = LIBRARY_READS.has(toolName) ? withV4Footer(result) : result;

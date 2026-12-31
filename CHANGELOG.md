@@ -4,6 +4,8 @@ All notable changes to summer-engine will be documented here. Following [Keep a 
 
 ## [Unreleased]
 
+- With Summer Editor open, new project instructions guide agents to `editor_help` and `editor_exec` to find the active game and read its logs. Reading logs does not compile scripts.
+
 - The standalone MCP now guides agents to the open Summer Editor for Play and diagnostics. `summer status` checks the Editor connection and explains legacy binary overrides. Legacy tools that require a running engine give a next step before attempting a second launch.
 
 ## [4.11.0] - 2026-12-29

@@ -65,11 +65,21 @@ Every read ends with one footer line — `— entry_id: <id>@<content-hash>. If 
 
 You are building a **Summer game** in **Summer Engine** — the editor, scene graph, asset pipeline, and runtime are instrumented for programmatic control through the `summer-engine` MCP server. Projects use GDScript (`.gd`), C# (`.cs`), scenes (`.tscn`/`.scn`), resources (`.tres`/`.res`), and the technical `project.godot` filename.
 
+### Connect to the open project
+
+Use `summer status` or call `editor_help` before launching anything. In Summer Editor, use `editor_exec` with `{"op":"runtime.control","args":{"action":"status"}}` to check Play. Confirm the project before editing. Current MCP servers also return `source: "summer-editor"` from `summer_get_project_context` for this connection.
+
+The Editor uses its own bridge. A legacy tool can return `engine_not_running` while the Editor is connected. Use the operations listed by `editor_help`. Read logged runtime errors with `editor_exec` and `{"op":"diagnostics"}`. An empty log cannot confirm that a script compiles. If Editor tools are missing, check the MCP profile and launcher in the README before starting another process.
+
 ### Critical rules
 
 1. **Check the library before responding.** Even a 1% chance an entry applies = `summer_docs_search`, then `summer_docs_read` the hit. Start Summer Engine sessions with the `using-summer` skill.
 2. **The user owns fix decisions.** Diagnose first, propose, ask, then edit.
-3. **Read the actual error before grepping the project.** `summer_get_script_errors` first.
+3. **Read the actual error before grepping the project.** Use the connected Editor's logs. On a legacy engine, start with `summer_get_script_errors`.
+
+### Legacy engine scene tools
+
+The following scene commands require the legacy engine connection. When Summer Editor is connected, follow its project instructions and use its advertised operations.
 4. **Don't edit `.tscn` files directly while the engine is running.** Use the `summer_*` MCP tools — direct edits get overwritten when the editor saves.
 5. **`summer_set_resource_property` needs a resource to exist first.** If the property is still empty you get an explicit `resource is null` error, not a silent drop — assign it via `summer_set_prop` with a class-name string (`"BoxMesh"`), then set sub-properties. Inline `sub_resource` targets work.
 6. **Every scene mutation names its target.** Pass the exact `res://...tscn` as `scenePath` to add/set/remove/replace/connect/instantiate/save tools, mutation batches and `summer_run_script`. `summer_open_scene` is a user-visible tab action, not a prerequisite or target selector.
@@ -77,14 +87,14 @@ You are building a **Summer game** in **Summer Engine** — the editor, scene gr
 8. **Save once at the transaction boundary.** Dedicated scene mutation tools and `summer_batch` append one final `SaveScene`. Raw engine batches must include one final `SaveScene` themselves; a `summer_run_script` ends with `ctx.save_scene()`.
 9. **3 or more scene edits: one `summer_run_script` with `scenePath`** (snapshot, script, diff, screenshot). A chain of single `summer_add_node` / `summer_set_prop` calls is slower, is many undo steps, and can stop half-applied. The `scene-scripting` skill has the contract and recipes.
 
-### Operation values are engine variant strings, not JSON
+### Legacy engine variant strings
 
 - `"Vector3(0, 10, 0)"` — never `{x: 0, y: 10, z: 0}` (fails).
 - `"Color(1, 0.5, 0, 1)"` — RGBA, 4 components.
 - `"Transform3D(1,0,0, 0,1,0, 0,0,1, 0,5,0)"`.
 - Resources are class names: `"BoxMesh"`, `"StandardMaterial3D"`, `"CapsuleShape3D"`.
 
-### The verification ladder
+### Verification with the legacy engine
 
 Climb only as high as the change demands; the agent playbook has the full version (`summer_call` with `summer_get_agent_playbook`).
 

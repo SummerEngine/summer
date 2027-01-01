@@ -223,30 +223,29 @@ ID passes there. Only check 2 proves this one.
 **Fix.** Call `Summer.initialize()` with no ID (Summer 0.7.1 and later), on
 the client and on the authority.
 
-### 7. Export with a released Summer, and its scripts compile on the players' runtime
+### 7. Check the export and compile scripts on the players' runtime
 
-**Why.** The export records which Summer made it, in the client pack's
-`.summer/export.json` and under `export` in the bundle's
-`summer-bundle.json`: `summerVersion` and `engineSha`. Players' apps run the
-game on a released Summer runtime with the same MAJOR.MINOR and a patch at
-least the stamped one. A development build of Summer
-can stamp a version that is already released while it has APIs that release
-lacks. Scripts that use them then fail to compile on every player's device,
-and the game opens to an empty or black window. Summer doesn't compile
-scripts when you upload, so every upload check passes.
+**Why.** A released exporter and the runtime that plays its games can come
+from different Engine commits. The export's `engineSha` identifies the
+exporter. Do not require it to match the runtime template's `engineSha`.
+Even when the versions are compatible, a script can call an API missing
+from the players' runtime. The game may then open to a blank window.
 
 **Check it.**
 
-1. Read the stamp: `cat build/bundle/summer-bundle.json`. The export log
-   shows it too: `Exported by Summer <version> (engine <sha>)`.
-2. `summerVersion` must be a released Summer version, and `engineSha` must
-   equal that release's `engineSha` in
-   `downloads.summer.games/engine-templates/<summerVersion>/manifest.json`
-   (published for Summer 0.7.1 and later). If it differs, or that address has
-   nothing for the version, a development build made the export.
-3. Run the client pack on that released Summer, and fail on any compile
-   error. The run exits normally even when a script fails, so the grep is the
-   check:
+1. Use the export log and installation details to verify that a released
+   exporter produced the ZIP. Within the ZIP, the `export` object in `summer-bundle.json`
+   must match `res://.summer/export.json` in `client.pck` and, when present,
+   `server.pck`, including `schema`, `summerVersion` and `engineSha`.
+2. Compare the stamped `summerVersion` with the target runtime's Summer
+   version. Use the template version here, even if the installer uses a
+   different numbering scheme. The versions must share MAJOR.MINOR and the
+   runtime patch must be at least the export patch. A 0.8.8 runtime accepts
+   0.8.7 and 0.8.8 exports even when the commits differ. It cannot run
+   0.8.9 or 0.9.0 exports. If you cannot verify the exporter or target
+   runtime, report **not run** with the missing evidence.
+3. Run the exact client pack on the compatible released runtime and fail on
+   any compile error. Check the log even if the process exits normally.
 
    ```sh
    perl -e 'alarm shift; exec @ARGV' 60 <released-summer> --headless --verbose --main-pack build/bundle/client.pck --quit-after 600 > build/client-run.log 2>&1
@@ -258,16 +257,14 @@ scripts when you upload, so every upload check passes.
    Select-String -Path build\client-run.log -Pattern 'SCRIPT ERROR|Parse Error|Failed to load script'
    ```
 
-   `<released-summer>` is the Summer executable of the stamped version from
-   the download page, not the development build that made the export. The
-   grep must print nothing. The run compiles the scripts that the main
-   scene and autoloads load; a script that loads only later in play compiles
-   when play reaches it, so check 2 still matters for online games.
+   Point `<released-summer>` (PowerShell `$summer`) at the released runtime
+   you checked in step 2. Neither search should find errors. This run covers
+   the main scene and autoloads. Scripts loaded later still need the online
+   join in check 2 for online games.
 
-**Fix.** Ask the user to install the current Summer release from
-https://summerengine.com/download (or, with their OK, run
-`summer install --yes`). Export again with it, and rerun this check on the
-new `.zip` before you upload it.
+**Fix.** If the stamps disagree or the exporter is incompatible, rebuild
+the whole bundle with a compatible released exporter. For compile errors,
+fix the first failing script and repeat the check on the new ZIP.
 
 ### 8. Every file the game reads at run time is in the pack
 
@@ -420,10 +417,9 @@ fixture. After a verified fix and an approved release, run check 2.
 The game works in your editor, but every player sees an empty or black
 window. Running the client pack as in check 7 prints
 `Parse Error: Static function "…" not found` and
-`Failed to load script "res://…"`. A development build of Summer made the
-export, and the scripts use something the released version doesn't have.
-Re-export with the current Summer release, upload the new version and
-promote it.
+`Failed to load script "res://…"`. Check whether the released runtime has
+the API the script calls. Fix the script or target a compatible release
+and repeat check 7 before uploading.
 
 ### Text shows as boxes on iPhone
 
@@ -497,7 +493,7 @@ here would have caught:
 - [ ] 4. Online progress is loaded and committed through authority player data, and survives a fresh install.
 - [ ] 5. Players can get back to the title from inside a session, online and offline.
 - [ ] 6. Every `Summer.initialize` passes no ID, or an ID the game got from Summer.
-- [ ] 7. The export stamp names a released Summer and its `engineSha`, and `client.pck` run on that released Summer prints no `SCRIPT ERROR`, `Parse Error` or `Failed to load script`.
+- [ ] 7. Verified the released exporter, matching stamps inside the bundle and compatible Summer versions. Running `client.pck` on the released runtime prints no `SCRIPT ERROR`, `Parse Error` or `Failed to load script`.
 - [ ] 8. Every file the game reads by path has a `PACK res://…` line in the listing of `client.pck` (or `server.pck`), no phone text uses `SystemFont`, and text shows as letters on an iPhone (or is reported as not run).
 - [ ] 9. For an iPhone or Android bundle, `summerVersion` has the current Summer release's MAJOR.MINOR.
 - [ ] 10. A signed-in player played the released version for 3 minutes in each Summer Games app, through an analytics event, without the game closing or being signed out (or it is reported as not run).

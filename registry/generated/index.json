@@ -3230,7 +3230,7 @@
       "id": "skill/release-readiness",
       "kind": "skill",
       "version": "1.0.2",
-      "content_hash": "e7d3f7c1a462fde02e5d3ffee4ca3d3ba768c5a72a7c1622d9dfea144cdf2b1c",
+      "content_hash": "b1d6211da272ea36c761761c74eccf0382f2d4d985db48ad5de9da1be2c75169",
       "summary": "Prove players can play a Summer release: server, online join, progress, files.",
       "use_when": [
         "before uploading, promoting or releasing a new version to players: is it ready to release",
